@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Name -->
+    <string name="app_name">SBMS</string>
+
+    <!-- Main Navigation -->
+    <string name="navigation_drawer_open">Fungua menyu</string>
+    <string name="navigation_drawer_close">Funga menyu</string>
+    <string name="nav_dashboard">Dashibodi</string>
+    <string name="nav_inventory">Hesabu</string>
+    <string name="nav_sales">Mauzo</string>
+    <string name="nav_employees">Wafanyakazi</string>
+    <string name="nav_notifications">Arifa</string>
+    <string name="nav_logout">Toka</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard">Dashibodi</string>
+    <string name="total_sales">Jumla ya Mauzo</string>
+    <string name="total_revenue">Jumla ya Mapato</string>
+    <string name="total_products">Jumla ya Bidhaa</string>
+    <string name="low_stock">Bidhaa Zinazokwisha</string>
+    <string name="recent_sales">Mauzo ya Hivi Karibuni</string>
+    <string name="quick_actions">Vitendo vya Haraka</string>
+    <string name="record_sale">Rekodi Mauzo</string>
+    <string name="add_product">Ongeza Bidhaa</string>
+    <string name="view_inventory">Angalia Hesabu</string>
+
+    <!-- Products -->
+    <string name="products">Bidhaa</string>
+    <string name="product_name">Jina la Bidhaa</string>
+    <string name="product_details">Maelezo ya Bidhaa</string>
+    <string name="category">Kategoria</string>
+    <string name="price">Bei</string>
+    <string name="buying_price">Bei ya Kununua</string>
+    <string name="selling_price">Bei ya Kuuza</string>
+    <string name="quantity">Idadi</string>
+    <string name="stock_quantity">Idadi ya Hisa</string>
+    <string name="description">Maelezo</string>
+    <string name="barcode">Msimbo wa Baa</string>
+    <string name="scan_barcode">Skani Msimbo wa Baa</string>
+    <string name="take_photo">Chukua Picha</string>
+    <string name="search_products">Tafuta bidhaa...</string>
+    <string name="no_products_found">Hakuna bidhaa zilizopatikana</string>
+
+    <!-- Inventory -->
+    <string name="inventory">Hesabu</string>
+    <string name="total_items">Jumla ya Vitu</string>
+    <string name="total_value">Thamani Jumla</string>
+    <string name="low_stock_items">Vitu vya Hisa Chache</string>
+    <string name="out_of_stock">Imeisha</string>
+    <string name="in_stock">Ipo</string>
+    <string name="restock">Jaza Tena</string>
+
+    <!-- Sales -->
+    <string name="sales">Mauzo</string>
+    <string name="add_sale">Ongeza Mauzo</string>
+    <string name="sale_details">Maelezo ya Mauzo</string>
+    <string name="today_sales">Mauzo ya Leo</string>
+    <string name="total_profit">Faida Jumla</string>
+    <string name="no_sales">Hakuna mauzo bado</string>
+    <string name="sale_recorded">Mauzo yamerekodishwa</string>
+    <string name="select_product">Chagua Bidhaa</string>
+    <string name="items_sold">Vitu Vilivyouzwa</string>
+
+    <!-- Employees -->
+    <string name="employees">Wafanyakazi</string>
+    <string name="add_employee">Ongeza Mfanyakazi</string>
+    <string name="employee_name">Jina la Mfanyakazi</string>
+    <string name="position">Cheo</string>
+    <string name="phone">Simu</string>
+    <string name="email">Barua pepe</string>
+    <string name="active">Hai</string>
+    <string name="inactive">Si Hai</string>
+    <string name="total_employees">Jumla ya Wafanyakazi</string>
+    <string name="active_employees">Wafanyakazi Hai</string>
+    <string name="no_employees">Hakuna wafanyakazi bado</string>
+    <string name="employee_added">Mfanyakazi ameongezwa</string>
+    <string name="employee_updated">Mfanyakazi amesasishwa</string>
+    <string name="employee_deleted">Mfanyakazi amefutwa</string>
+
+    <!-- Payments -->
+    <string name="payments">Malipo</string>
+    <string name="add_payment">Ongeza Malipo</string>
+    <string name="customer_name">Jina la Mteja</string>
+    <string name="amount">Kiasi</string>
+    <string name="payment_method">Njia ya Malipo</string>
+    <string name="cash">Taslimu</string>
+    <string name="mpesa">M-Pesa</string>
+    <string name="bank_transfer">Uhamishaji wa Benki</string>
+    <string name="credit_card">Kadi ya Mkopo</string>
+    <string name="total_payments">Jumla ya Malipo</string>
+    <string name="no_payments">Hakuna malipo bado</string>
+    <string name="payment_added_successfully">Malipo yameongezwa</string>
+    <string name="payment_deleted">Malipo yamefutwa</string>
+    <string name="confirm_delete_payment">Je, una uhakika unataka kufuta malipo haya?</string>
+    <string name="error_loading_payments">Hitilafu ya kupakia malipo</string>
+    <string name="error_adding_payment">Hitilafu ya kuongeza malipo</string>
+    <string name="error_deleting_payment">Hitilafu ya kufuta malipo</string>
+
+    <!-- Expenses -->
+    <string name="expenses">Matumizi</string>
+    <string name="add_expense">Ongeza Matumizi</string>
+    <string name="expense_category">Kategoria ya Matumizi</string>
+    <string name="expense_amount">Kiasi cha Matumizi</string>
+    <string name="expense_description">Maelezo ya Matumizi</string>
+    <string name="expense_date">Tarehe ya Matumizi</string>
+    <string name="auto_generate_salaries">Tengeneza Mshahara Kiotomatiki</string>
+    <string name="total_expenses">Jumla ya Matumizi</string>
+    <string name="no_expenses">Hakuna matumizi bado</string>
+    <string name="expense_added_successfully">Matumizi yameongezwa</string>
+    <string name="expense_deleted">Matumizi yamefutwa</string>
+    <string name="confirm_delete_expense">Je, una uhakika unataka kufuta matumizi haya?</string>
+    <string name="confirm_auto_generate_salaries">Hii itatengeneza rekodi za matumizi kwa wafanyakazi wote hai. Endelea?</string>
+    <string name="salary_expenses_created">Matumizi ya mshahara yametengenezwa</string>
+    <string name="error_loading_expenses">Hitilafu ya kupakia matumizi</string>
+    <string name="error_adding_expense">Hitilafu ya kuongeza matumizi</string>
+    <string name="error_deleting_expense">Hitilafu ya kufuta matumizi</string>
+    <string name="error_generating_salaries">Hitilafu ya kutengeneza matumizi ya mshahara</string>
+    <string name="generate">Tengeneza</string>
+
+    <!-- Expense Categories -->
+    <string name="salary">Mshahara</string>
+    <string name="renovation">Ukarabati</string>
+    <string name="utilities">Huduma</string>
+    <string name="rent">Kodi</string>
+    <string name="supplies">Vifaa</string>
+    <string name="marketing">Masoko</string>
+    <string name="transport">Usafiri</string>
+    <string name="maintenance">Matengenezo</string>
+    <string name="other">Nyingine</string>
+
+    <!-- Cashflow -->
+    <string name="cashflow">Mtiririko wa Fedha</string>
+    <string name="monthly_cashflow">Mtiririko wa Fedha wa Mwezi</string>
+    <string name="income">Mapato</string>
+    <string name="expense">Matumizi</string>
+    <string name="net_cashflow">Mtiririko wa Fedha Safi</string>
+
+    <!-- Settings -->
+    <string name="settings">Mipangilio</string>
+    <string name="profile">Wasifu</string>
+    <string name="business_info">Habari ya Biashara</string>
+    <string name="business_name">Jina la Biashara</string>
+    <string name="business_address">Anwani ya Biashara</string>
+    <string name="business_phone">Simu ya Biashara</string>
+    <string name="theme">Mandhari</string>
+    <string name="light_mode">Hali ya Mwanga</string>
+    <string name="dark_mode">Hali ya Giza</string>
+    <string name="language">Lugha</string>
+    <string name="notifications_settings">Mipangilio ya Arifa</string>
+    <string name="enable_notifications">Washa Arifa</string>
+    <string name="about">Kuhusu</string>
+    <string name="version">Toleo</string>
+    <string name="privacy_policy">Sera ya Faragha</string>
+    <string name="terms_of_service">Masharti ya Huduma</string>
+    <string name="delete_account">Futa Akaunti</string>
+    <string name="confirm_delete_account">Je, una uhakika unataka kufuta akaunti yako? Hatua hii haiwezi kutenduliwa nyuma.</string>
+    <string name="account_deleted">Akaunti imefutwa</string>
+
+    <!-- Languages -->
+    <string name="english">Kiingereza</string>
+    <string name="swahili">Kiswahili</string>
+
+    <!-- Notifications -->
+    <string name="notifications">Arifa</string>
+    <string name="no_notifications">Hakuna arifa</string>
+    <string name="mark_as_read">Weka kama iliyosomwa</string>
+    <string name="clear_all">Futa zote</string>
+    <string name="low_stock_alert">Onyo la Hisa Chache</string>
+    <string name="out_of_stock_alert">Onyo la Imeisha</string>
+
+    <!-- Authentication -->
+    <string name="login">Ingia</string>
+    <string name="register">Sajili</string>
+    <string name="logout">Toka</string>
+    <string name="password">Nenosiri</string>
+    <string name="confirm_password">Thibitisha Nenosiri</string>
+    <string name="forgot_password">Umesahau Nenosiri?</string>
+    <string name="create_account">Unda Akaunti</string>
+    <string name="already_have_account">Tayari una akaunti? Ingia</string>
+    <string name="dont_have_account">Hauna akaunti? Sajili</string>
+
+    <!-- Chatbot -->
+    <string name="chatbot">Msaidizi wa AI</string>
+    <string name="ask_chatbot">Uliza Msaidizi wa AI...</string>
+    <string name="send">Tuma</string>
+    <string name="type_message">Andika ujumbe...</string>
+
+    <!-- Common Actions -->
+    <string name="save">Hifadhi</string>
+    <string name="cancel">Ghairi</string>
+    <string name="delete">Futa</string>
+    <string name="edit">Hariri</string>
+    <string name="update">Sasisha</string>
+    <string name="confirm">Thibitisha</string>
+    <string name="yes">Ndio</string>
+    <string name="no">Hapana</string>
+    <string name="ok">Sawa</string>
+    <string name="done">Imekamilika</string>
+    <string name="close">Funga</string>
+    <string name="refresh">Onyesha Upya</string>
+    <string name="search">Tafuta</string>
+    <string name="filter">Chuja</string>
+    <string name="sort">Panga</string>
+    <string name="view">Angalia</string>
+    <string name="back">Rudi</string>
+    <string name="next">Ifuatayo</string>
+    <string name="previous">Iliyotangulia</string>
+    <string name="loading">Inapakia...</string>
+    <string name="confirm_delete">Thibitisha Kufuta</string>
+
+    <!-- Error Messages -->
+    <string name="error">Hitilafu</string>
+    <string name="error_network">Hitilafu ya mtandao. Tafadhali jaribu tena.</string>
+    <string name="error_generic">Jambo limekwenda vibaya. Tafadhali jaribu tena.</string>
+    <string name="error_invalid_input">Pembejeo si sahihi</string>
+    <string name="error_required_field">Sehemu hii inahitajika</string>
+    <string name="error_customer_name_required">Jina la mteja linahitajika</string>
+    <string name="error_amount_required">Kiasi kinahitajika</string>
+    <string name="error_amount_positive">Kiasi lazima kiwe chanya</string>
+    <string name="error_invalid_amount">Kiasi si sahihi</string>
+    <string name="error_description_required">Maelezo yanahitajika</string>
+    <string name="error_product_name_required">Jina la bidhaa linahitajika</string>
+    <string name="error_price_required">Bei inahitajika</string>
+    <string name="error_quantity_required">Idadi inahitajika</string>
+    <string name="error_category_required">Kategoria inahitajika</string>
+    <string name="error_employee_name_required">Jina la mfanyakazi linahitajika</string>
+    <string name="error_position_required">Cheo kinahitajika</string>
+    <string name="error_salary_required">Mshahara unahitajika</string>
+    <string name="error_business_name_required">Jina la biashara linahitajika</string>
+    <string name="error_email_invalid">Barua pepe si sahihi</string>
+    <string name="error_password_required">Nenosiri linahitajika</string>
+    <string name="error_password_mismatch">Nenosiri hazifanani</string>
+
+    <!-- Success Messages -->
+    <string name="success">Mafanikio</string>
+    <string name="product_added">Bidhaa imeongezwa</string>
+    <string name="product_updated">Bidhaa imesasishwa</string>
+    <string name="product_deleted">Bidhaa imefutwa</string>
+    <string name="saved_successfully">Imehifadhiwa</string>
+    <string name="updated_successfully">Imesasishwa</string>
+    <string name="deleted_successfully">Imefutwa</string>
+
+    <!-- Date and Time -->
+    <string name="date">Tarehe</string>
+    <string name="time">Wakati</string>
+    <string name="today">Leo</string>
+    <string name="yesterday">Jana</string>
+    <string name="this_week">Wiki Hii</string>
+    <string name="this_month">Mwezi Huu</string>
+    <string name="this_year">Mwaka Huu</string>
+
+    <!-- Receipt -->
+    <string name="receipt">Risiti</string>
+    <string name="receipt_number">Nambari ya Risiti</string>
+    <string name="customer">Mteja</string>
+    <string name="subtotal">Jumla Ndogo</string>
+    <string name="tax">Kodi</string>
+    <string name="discount">Punguzo</string>
+    <string name="total">Jumla</string>
+    <string name="thank_you">Asante kwa kununua!</string>
+    <string name="print">Chapisha</string>
+    <string name="share">Shiriki</string>
+
+    <!-- Onboarding -->
+    <string name="welcome">Karibu</string>
+    <string name="get_started">Anza</string>
+    <string name="skip">Ruka</string>
+    <string name="onboarding_title_1">Dhibiti Biashara Yako</string>
+    <string name="onboarding_desc_1">Fuatilia mauzo, hesabu, na wafanyakazi mahali pamoja</string>
+    <string name="onboarding_title_2">Ongeza Mapato</string>
+    <string name="onboarding_desc_2">Pata ufahamu kutoka kwa takwimu na ripoti za muda halisi</string>
+    <string name="onboarding_title_3">Fanya Kazi Popote</string>
+    <string name="onboarding_desc_3">Fikia data yako kutoka kwa kifaa chochote, wakati wowote</string>
+
+    <!-- Content Descriptions -->
+    <string name="content_description_edit_product">Hariri bidhaa</string>
+    <string name="content_description_add_product">Ongeza bidhaa</string>
+
+    <!-- Additional Settings -->
+    <string name="language_settings">Mipangilio ya Lugha</string>
+    <string name="theme_settings">Mipangilio ya Mandhari</string>
+    <string name="business_settings">Mipangilio ya Biashara</string>
+    <string name="business_category">Kategoria ya Biashara</string>
+    <string name="save_changes">Hifadhi Mabadiliko</string>
+    <string name="danger_zone">Eneo la Hatari</string>
+
+    <string name="language_changed">Lugha imebadilishwa kwa mafanikio</string>
+    <string name="theme_changed">Mandhari imebadilishwa kwa mafanikio</string>
+    <string name="no_changes_made">Hakuna mabadiliko yaliyofanywa</string>
+    <string name="business_info_updated">Taarifa za biashara zimefanikiwa kusasishwa</string>
+    <string name="error_updating_business_info">Kosa kusasisha taarifa za biashara</string>
+    <string name="error_deleting_account">Kosa kufuta akaunti</string>
+    <string name="confirm_logout">Una uhakika unataka kutoka?</string>
+
+
+</resources>

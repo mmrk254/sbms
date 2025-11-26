@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark Theme Colors -->
+    <color name="colorPrimary">#BB86FC</color>
+    <color name="colorPrimaryDark">#3700B3</color>
+    <color name="colorAccent">#03DAC5</color>
+
+    <color name="colorSecondary">#03DAC5</color>
+    <color name="colorSecondaryVariant">#03DAC5</color>
+
+    <!-- Dark Surface Colors -->
+    <color name="colorSurface">#121212</color>
+    <color name="colorBackground">#121212</color>
+    <color name="colorError">#CF6679</color>
+    <color name="primary">#1E88E5</color>
+
+
+    <!-- Dark theme -->
+    <color name="primary_dark">#90CAF9</color>
+
+    <color name="background_dark">#121212</color>
+
+    <!-- Dark Text Colors -->
+    <color name="colorOnPrimary">#000000</color>
+    <color name="colorOnSecondary">#000000</color>
+    <color name="colorOnSurface">#FFFFFF</color>
+    <color name="colorOnBackground">#FFFFFF</color>
+    <color name="colorOnError">#000000</color>
+
+    <!-- Dark Card Colors -->
+    <color name="card_background">#1E1E1E</color>
+    <color name="card_shadow">#40000000</color>
+
+    <!-- Dark Text Colors -->
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#AAAAAA</color>
+    <color name="text_hint">#666666</color>
+    <color name="text_disabled">#555555</color>
+
+    <!-- Dark Border Colors -->
+    <color name="border_light">#333333</color>
+    <color name="border_medium">#444444</color>
+    <color name="border_dark">#666666</color>
+
+    <!-- Dark Divider Colors -->
+    <color name="divider_light">#333333</color>
+    <color name="divider_medium">#444444</color>
+
+    <!-- Dark Selection Colors -->
+    <color name="selection_background">#2D2D30</color>
+    <color name="selection_border">#BB86FC</color>
+</resources>

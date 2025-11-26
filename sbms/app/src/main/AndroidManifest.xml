@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.sbms">
+
+    <!-- Permissions -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
+    <!-- Notification Permission (for Android 13 and above) -->
+    <uses-permission
+        android:name="android.permission.POST_NOTIFICATIONS"
+        tools:targetApi="tiramisu" />
+
+    <!-- Optional camera feature -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Sbms"
+        android:usesCleartextTraffic="true">
+
+        <!-- Launcher / Onboarding -->
+        <activity
+            android:name=".OnboardingActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Auth -->
+        <activity android:name=".RegisterActivity" android:exported="true" />
+        <activity android:name=".LoginActivity" android:exported="true" />
+
+        <!-- Main / Dashboard -->
+        <activity android:name=".MainActivity" android:exported="true" />
+        <activity android:name=".DashboardActivity" android:exported="false" />
+        <activity android:name=".ChatbotActivity" android:exported="false" />
+
+        <!-- Product Activities -->
+        <activity
+            android:name=".activity.ProductListActivity"
+            android:label="Products"
+            android:theme="@style/AppTheme.NoActionBar" />
+
+        <activity
+            android:name=".activity.AddEditProductActivity"
+            android:label="Add Product"
+            android:parentActivityName=".activity.ProductListActivity"
+            android:theme="@style/AppTheme.NoActionBar" />
+
+        <activity
+            android:name=".activity.ProductDetailActivity"
+            android:label="Product Details"
+            android:parentActivityName=".activity.ProductListActivity"
+            android:theme="@style/AppTheme.NoActionBar" />
+
+        <!-- Inventory -->
+        <activity
+            android:name=".activity.InventoryActivity"
+            android:label="Inventory"
+            android:theme="@style/AppTheme.NoActionBar" />
+
+        <activity
+            android:name=".activity.ReceiptActivity"
+            android:label="Receipt"
+            android:theme="@style/AppTheme.NoActionBar" />
+
+        <!-- Notifications & Sales -->
+        <activity
+            android:name=".activity.NotificationsActivity"
+            android:label="Notifications"
+            android:theme="@style/AppTheme.NoActionBar" />
+        <activity
+            android:name=".activity.SalesActivity"
+            android:label="Sales"
+            android:theme="@style/AppTheme.NoActionBar" />
+
+        <!-- Employee Activity -->
+        <activity
+            android:name=".activity.EmployeesActivity"
+            android:label="Employees"
+            android:theme="@style/AppTheme.NoActionBar" />
+        <activity
+            android:name=".SettingsActivity"
+            android:label="Settings"
+            android:theme="@style/AppTheme.NoActionBar" />
+
+        <activity
+            android:name=".ExpensesActivity"
+            android:label="Expenses"
+            android:theme="@style/AppTheme.NoActionBar" />
+
+        <activity android:name=".PaymentsActivity"
+            android:label="Payments"
+            android:theme="@style/AppTheme.NoActionBar" />
+
+        <activity android:name=".activity.ReportsActivity"
+            android:label="Reports"
+            android:theme="@style/AppTheme.NoActionBar" />
+
+
+        <activity android:name=".activity.SubshopDashboardActivity"
+            android:label="Subshop Dashboard"
+            android:theme="@style/AppTheme.NoActionBar" />
+
+
+        <activity android:name=".activity.SubshopRegisterActivity"
+            android:label="Subshop Register"
+            android:theme="@style/AppTheme.NoActionBar" />
+
+
+        <activity android:name=".activity.SubshopLoginActivity"
+            android:label="Subshop Login"
+            android:theme="@style/AppTheme.NoActionBar" />
+
+        <!-- FileProvider for camera/gallery -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+    </application>
+</manifest>

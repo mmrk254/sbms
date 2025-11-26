@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Default margins and padding -->
+    <dimen name="margin_small">8dp</dimen>
+    <dimen name="margin_medium">16dp</dimen>
+    <dimen name="margin_large">24dp</dimen>
+    <dimen name="margin_extra_large">32dp</dimen>
+
+    <dimen name="padding_small">8dp</dimen>
+    <dimen name="padding_medium">16dp</dimen>
+    <dimen name="padding_large">24dp</dimen>
+    <dimen name="padding_extra_large">32dp</dimen>
+
+    <!-- Text sizes -->
+    <dimen name="text_size_micro">10sp</dimen>
+    <dimen name="text_size_small">12sp</dimen>
+    <dimen name="text_size_medium">14sp</dimen>
+    <dimen name="text_size_large">16sp</dimen>
+    <dimen name="text_size_extra_large">18sp</dimen>
+    <dimen name="text_size_title">20sp</dimen>
+    <dimen name="text_size_headline">24sp</dimen>
+
+    <!-- Button dimensions -->
+    <dimen name="button_height_small">36dp</dimen>
+    <dimen name="button_height_medium">48dp</dimen>
+    <dimen name="button_height_large">56dp</dimen>
+    <dimen name="button_corner_radius">8dp</dimen>
+
+    <!-- Card dimensions -->
+    <dimen name="card_corner_radius">8dp</dimen>
+    <dimen name="card_elevation">4dp</dimen>
+    <dimen name="card_elevation_pressed">8dp</dimen>
+
+    <!-- Image dimensions -->
+    <dimen name="image_small">40dp</dimen>
+    <dimen name="image_medium">80dp</dimen>
+    <dimen name="image_large">120dp</dimen>
+    <dimen name="image_extra_large">160dp</dimen>
+
+    <!-- Product item dimensions -->
+    <dimen name="product_image_size">80dp</dimen>
+    <dimen name="product_card_height">140dp</dimen>
+
+    <!-- FAB dimensions -->
+    <dimen name="fab_margin">16dp</dimen>
+    <dimen name="fab_size">56dp</dimen>
+
+    <!-- Toolbar dimensions -->
+    <dimen name="toolbar_height">56dp</dimen>
+
+    <!-- Bottom navigation dimensions -->
+    <dimen name="bottom_nav_height">56dp</dimen>
+
+    <!-- Chip dimensions -->
+    <dimen name="chip_height">32dp</dimen>
+    <dimen name="chip_corner_radius">16dp</dimen>
+
+    <!-- Divider dimensions -->
+    <dimen name="divider_height">1dp</dimen>
+
+    <!-- Input field dimensions -->
+    <dimen name="input_height">56dp</dimen>
+    <dimen name="input_corner_radius">4dp</dimen>
+
+    <!-- Status bar height -->
+    <dimen name="status_bar_height">24dp</dimen>
+
+    <!-- App bar dimensions -->
+    <dimen name="app_bar_height">200dp</dimen>
+
+    <!-- Bottom sheet dimensions -->
+    <dimen name="bottom_sheet_peek_height">60dp</dimen>
+    <dimen name="bottom_sheet_corner_radius">16dp</dimen>
+
+    <dimen name="product_image_large">150dp</dimen>
+    <dimen name="low_stock_indicator_size">24dp</dimen>
+</resources>

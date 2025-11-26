@@ -1,0 +1,52 @@
+package com.sbms.dto;
+
+import java.time.Instant;
+
+public class SaleDto {
+
+    private Long id;
+    private Long businessId;
+    private Long productId;
+    private String customerName;
+    private Integer quantity;
+    private Double amountPaidKes;
+    private String category;
+    private Long timestampMillis;
+    private String receiptUriString;
+    private Instant createdAt;
+    private Instant updatedAt;
+
+    // Getters & Setters
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public Long getBusinessId() { return businessId; }
+    public void setBusinessId(Long businessId) { this.businessId = businessId; }
+
+    public Long getProductId() { return productId; }
+    public void setProductId(Long productId) { this.productId = productId; }
+
+    public String getCustomerName() { return customerName; }
+    public void setCustomerName(String customerName) { this.customerName = customerName; }
+
+    public Integer getQuantity() { return quantity; }
+    public void setQuantity(Integer quantity) { this.quantity = quantity; }
+
+    public Double getAmountPaidKes() { return amountPaidKes; }
+    public void setAmountPaidKes(Double amountPaidKes) { this.amountPaidKes = amountPaidKes; }
+
+    public String getCategory() { return category; }
+    public void setCategory(String category) { this.category = category; }
+
+    public Long getTimestampMillis() { return timestampMillis; }
+    public void setTimestampMillis(Long timestampMillis) { this.timestampMillis = timestampMillis; }
+
+    public String getReceiptUriString() { return receiptUriString; }
+    public void setReceiptUriString(String receiptUriString) { this.receiptUriString = receiptUriString; }
+
+    public Instant getCreatedAt() { return createdAt; }
+    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
+
+    public Instant getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
+}

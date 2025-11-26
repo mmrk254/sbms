@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer circle -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,0 A54,54 0 1,1 53.99,0 Z"/>
+
+    <!-- SB letters -->
+    <path
+        android:fillColor="#667EEA"
+        android:pathData="M34,70 L34,38 L40,38 L40,62 L54,38 L60,38 L60,70 L54,70 L54,46 L40,70 Z"/>
+</vector>

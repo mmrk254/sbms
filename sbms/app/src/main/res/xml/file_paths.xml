@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Cache path -->
+    <external-cache-path name="my_cache_images" path="." />
+
+    <!-- General external path -->
+    <external-path name="external_files" path="." />
+
+    <!-- App-specific external files (for Pictures) -->
+    <external-path name="my_images" path="Android/data/com.sbms/files/Pictures" />
+    <external-files-path name="pictures" path="Pictures" />
+
+</paths>
