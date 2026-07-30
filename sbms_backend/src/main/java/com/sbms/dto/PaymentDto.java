@@ -16,6 +16,8 @@ public class PaymentDto {
     private String customerName;
     private BigDecimal amount;
     private String paymentMethod;
+    private String referenceNumber;
+    private Long saleId;
     private LocalDateTime paymentDate;
     private LocalDateTime createdAt;
 }

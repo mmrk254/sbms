@@ -49,6 +49,8 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
         holder.tvCustomerName.setText(payment.getCustomerName());
         holder.tvAmount.setText(String.format("KES %.2f", payment.getAmount()));
         holder.tvPaymentMethod.setText(payment.getPaymentMethod());
+        String ref = payment.getReferenceNumber();
+        holder.tvReference.setText((ref == null || ref.trim().isEmpty()) ? "Ref: -" : "Ref: " + ref);
 
         // Format date
         String formattedDate = formatDate(payment.getPaymentDate());
@@ -97,7 +99,7 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
     }
 
     static class PaymentViewHolder extends RecyclerView.ViewHolder {
-        TextView tvCustomerName, tvAmount, tvPaymentMethod, tvPaymentDate;
+        TextView tvCustomerName, tvAmount, tvPaymentMethod, tvPaymentDate, tvReference;
         ImageButton btnDelete;
 
         public PaymentViewHolder(@NonNull View itemView) {
@@ -106,6 +108,7 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
             tvAmount = itemView.findViewById(R.id.tvAmount);
             tvPaymentMethod = itemView.findViewById(R.id.tvPaymentMethod);
             tvPaymentDate = itemView.findViewById(R.id.tvPaymentDate);
+            tvReference = itemView.findViewById(R.id.tvReference);
             btnDelete = itemView.findViewById(R.id.btnDelete);
         }
     }

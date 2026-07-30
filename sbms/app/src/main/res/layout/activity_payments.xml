@@ -2,75 +2,112 @@
 <androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="?android:colorBackground">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/primary"
+        app:elevation="4dp">
+
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:background="@color/primary"
+            app:title="Payments"
+            app:titleTextColor="@android:color/white"
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:navigationIconTint="@android:color/white"
+            app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
+
+    </com.google.android.material.appbar.AppBarLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingTop="16dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <!-- Total Payments Card -->
-        <androidx.cardview.widget.CardView
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="8dp"
-            app:cardElevation="4dp">
+            android:layout_marginBottom="8dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="2dp"
+            app:strokeWidth="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="20dp"
+                android:background="@color/card_background">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/total_payments"
-                    android:textSize="14sp"
-                    android:textColor="@android:color/darker_gray"/>
+                    android:textSize="13sp"
+                    android:textColor="@color/text_secondary" />
 
                 <TextView
                     android:id="@+id/tvTotalPayments"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="KES 0.00"
-                    android:textSize="24sp"
+                    android:textSize="28sp"
                     android:textStyle="bold"
-                    android:textColor="@color/green"/>
-            </LinearLayout>
-        </androidx.cardview.widget.CardView>
+                    android:textColor="@color/green"
+                    android:layout_marginTop="4dp" />
 
-        <!-- No Payments Message -->
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Info note: payments are recorded automatically -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Payments are recorded automatically when a sale is completed via Cash or M-Pesa."
+            android:textSize="12sp"
+            android:textColor="@color/text_hint"
+            android:gravity="center"
+            android:paddingTop="4dp"
+            android:paddingBottom="12dp" />
+
+        <!-- Empty State -->
         <TextView
             android:id="@+id/tvNoPayments"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginTop="100dp"
+            android:gravity="center"
+            android:layout_marginTop="80dp"
             android:text="@string/no_payments"
-            android:textSize="16sp"
-            android:visibility="gone"/>
+            android:textSize="15sp"
+            android:textColor="@color/text_hint"
+            android:visibility="gone" />
 
-        <!-- Payments RecyclerView -->
+        <!-- Payments List -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerViewPayments"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"/>
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingBottom="24dp" />
+
     </LinearLayout>
 
-    <!-- Add Payment FAB -->
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fabAddPayment"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="16dp"
-        android:src="@android:drawable/ic_input_add"
-        app:tint="@android:color/white"
-        tools:ignore="SpeakableTextPresentCheck" />
+    <!--
+        NOTE: fabAddPayment intentionally removed.
+        Payments are created automatically by the backend when a
+        sale is recorded (Cash) or when M-Pesa callback succeeds.
+    -->
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

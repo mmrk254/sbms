@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="?attr/colorSurface" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <Button
+            android:id="@+id/btnOpenCustomerOrders"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Open Customer Orders" />
+
+        <Button
+            android:id="@+id/btnClearOverviewLocal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Clear Overview (only on this device)"
+            android:layout_marginTop="8dp" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipOrderFilterGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            app:singleSelection="true"
+            app:checkedChip="@id/chipOrderPendingConfirm">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipOrderPendingConfirm"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Pending Confirm" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipOrderPendingDelivery"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Pending Delivery" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipOrderCompleted"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Completed" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Orders Overview"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvTrendSummary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Trend summary"
+            android:textColor="@color/text_secondary"
+            android:layout_marginTop="6dp" />
+
+        <com.example.sbms.view.SalesChartView
+            android:id="@+id/ordersTrendChart"
+            android:layout_width="match_parent"
+            android:layout_height="170dp"
+            android:layout_marginTop="8dp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvOrdersMain"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:paddingTop="6dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="New Orders"
+            android:textStyle="bold" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvOrdersNew"
+            android:layout_width="match_parent"
+            android:layout_height="160dp"
+            android:paddingTop="6dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Recent Reviews"
+            android:textStyle="bold" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvOrderReviews"
+            android:layout_width="match_parent"
+            android:layout_height="140dp"
+            android:paddingTop="6dp" />
+    </LinearLayout>
+
+</LinearLayout>
+

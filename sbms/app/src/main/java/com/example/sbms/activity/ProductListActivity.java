@@ -12,6 +12,7 @@ import android.widget.Spinner;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.appcompat.widget.SearchView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -47,12 +48,25 @@ public class ProductListActivity extends AppCompatActivity implements ProductAda
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_product_list);
 
+        setupToolbar();
         initViews();
         setupRecyclerView();
         setupApi();
         getBusinessId();
         loadProducts();
         loadCategories();
+    }
+
+    private void setupToolbar() {
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        if (toolbar != null) {
+            setSupportActionBar(toolbar);
+            if (getSupportActionBar() != null) {
+                getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+                getSupportActionBar().setTitle(getString(R.string.products));
+            }
+            toolbar.setNavigationOnClickListener(v -> finish());
+        }
     }
 
     private void initViews() {
@@ -302,5 +316,14 @@ public class ProductListActivity extends AppCompatActivity implements ProductAda
     protected void onResume() {
         super.onResume();
         loadProducts();
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            finish();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 }

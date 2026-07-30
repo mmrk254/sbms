@@ -13,11 +13,6 @@
             android:title="Inventory" />
 
         <item
-            android:id="@+id/nav_sales"
-            android:icon="@drawable/ic_sales"
-            android:title="Sales" />
-
-        <item
             android:id="@+id/nav_expenses"
             android:icon="@drawable/ic_expenses"
             android:title="Expenses" />
@@ -28,9 +23,14 @@
             android:title="Employees" />
 
         <item
-            android:id="@+id/nav_subshop_login"
+            android:id="@+id/nav_sales"
+            android:icon="@drawable/ic_sales"
+            android:title="Sales" />
+
+        <item
+            android:id="@+id/nav_subshop_hub"
             android:icon="@drawable/ic_subshops"
-            android:title="Subshop Login" />
+            android:title="Subshop" />
 
         <item
             android:id="@+id/nav_reports"
@@ -41,6 +41,11 @@
             android:id="@+id/nav_payments"
             android:icon="@drawable/ic_payments"
             android:title="Payments" />
+
+        <item
+            android:id="@+id/nav_customer_orders"
+            android:icon="@drawable/ic_reports"
+            android:title="Customer Orders" />
 
         <item
             android:id="@+id/nav_notifications"

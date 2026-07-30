@@ -9,9 +9,15 @@
 		android:id="@+id/tvMessage"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
+		android:layout_gravity="end"
+		android:maxWidth="320dp"
 		android:background="@drawable/chat_bubble_user"
 		android:textColor="@android:color/white"
-		android:padding="12dp" />
+		android:padding="12dp"
+		android:singleLine="false"
+		android:ellipsize="none"
+		android:maxLines="200"
+		android:scrollHorizontally="false" />
 </LinearLayout>
 
 

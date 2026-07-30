@@ -52,7 +52,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
                 android:text="Open"
-                app:icon="@drawable/ic_share"
+                app:icon="@drawable/icon_glow_bg"
                 app:iconPadding="8dp"
                 app:iconGravity="textStart" />
         </LinearLayout>

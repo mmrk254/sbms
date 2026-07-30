@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Place in res/values-night/colors_db.xml -->
+<resources>
+    <color name="db_bg">#080F1F</color>
+    <color name="db_surface">#0E1C35</color>
+    <color name="db_card_stroke">#162340</color>
+    <color name="db_text_primary">#FFFFFF</color>
+    <color name="db_text_secondary">#4D8BF5</color>
+    <color name="db_accent_color">#4D8BF5</color>
+    <color name="db_low_surface">#1A0C0C</color>
+    <color name="db_low_stroke">#3A1414</color>
+    <color name="db_nav_bg">#0A1220</color>
+    <color name="db_nav_item_text">#C8D8F0</color>
+    <color name="db_bottom_nav_bg">#0B1525</color>
+    <color name="db_tab_surface">#060D1A</color>
+    <color name="db_header_text_primary">#FFFFFF</color>
+    <color name="db_chart_bg">#080F1F</color>
+    <color name="db_toolbar_bg">#080F1F</color>
+    <color name="db_toolbar_title">#FFFFFF</color>
+</resources>

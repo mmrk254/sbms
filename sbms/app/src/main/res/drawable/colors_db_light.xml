@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Place in res/values/colors_db.xml -->
+<resources>
+    <color name="db_bg">#EEF2FF</color>
+    <color name="db_surface">#FFFFFF</color>
+    <color name="db_card_stroke">#D0DAEE</color>
+    <color name="db_text_primary">#0A1628</color>
+    <color name="db_text_secondary">#2563EB</color>
+    <color name="db_accent_color">#2563EB</color>
+    <color name="db_low_surface">#FFF0F0</color>
+    <color name="db_low_stroke">#FFCCCC</color>
+    <color name="db_nav_bg">#FFFFFF</color>
+    <color name="db_nav_item_text">#1A3060</color>
+    <color name="db_bottom_nav_bg">#FFFFFF</color>
+    <color name="db_tab_surface">#E4EDFF</color>
+    <color name="db_header_text_primary">#0A1628</color>
+    <color name="db_chart_bg">#EEF2FF</color>
+    <color name="db_toolbar_bg">#EEF2FF</color>
+    <color name="db_toolbar_title">#0A1628</color>
+</resources>

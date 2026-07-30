@@ -2,36 +2,96 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="176dp"
-    android:background="@drawable/gradient_background"
-    android:gravity="bottom"
+    android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="16dp"
-    android:theme="@style/ThemeOverlay.AppCompat.Dark">
+    android:background="@drawable/nav_header_bg"
+    android:paddingStart="24dp"
+    android:paddingEnd="24dp"
+    android:paddingTop="40dp"
+    android:paddingBottom="24dp">
 
-    <ImageView
-        android:layout_width="64dp"
-        android:layout_height="64dp"
-        android:src="@drawable/ic_business"
-        app:tint="@android:color/white"
-        android:layout_marginBottom="16dp" />
+    <!-- Business initials avatar -->
+    <FrameLayout
+        android:id="@+id/navHeaderLogoContainer"
+        android:layout_width="68dp"
+        android:layout_height="68dp"
+        android:layout_marginBottom="14dp">
+
+        <ImageView
+            android:id="@+id/navHeaderLogo"
+            android:layout_width="68dp"
+            android:layout_height="68dp"
+            android:src="@drawable/ic_person"
+            android:scaleType="fitCenter"
+            android:background="@drawable/logo_circle_bg"
+            android:padding="0dp" />
+    </FrameLayout>
 
     <TextView
+        android:id="@+id/navHeaderBusinessName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="SBMS"
-        android:textAppearance="@style/TextAppearance.AppCompat.Body1"
-        android:textSize="20sp"
+        android:text="SBMS Business"
+        android:textSize="17sp"
         android:textStyle="bold"
-        android:textColor="@android:color/white"
-        android:layout_marginBottom="4dp" />
+        android:textColor="#FFFFFF"
+        android:layout_marginBottom="3dp" />
+
+    <TextView
+        android:id="@+id/navHeaderEmail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="admin@business.com"
+        android:textSize="12sp"
+        android:textColor="#6A90C0" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Smart Business Management System"
-        android:textAppearance="@style/TextAppearance.AppCompat.Body2"
-        android:textSize="14sp"
-        android:textColor="@android:color/white" />
+        android:text="Business initials avatar"
+        android:textSize="10sp"
+        android:textColor="#395880"
+        android:layout_marginTop="6dp" />
+
+    <View
+        android:layout_width="32dp"
+        android:layout_height="2dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/db_accent_pill" />
+
+    <!-- ↓ ADDED: notification badge required by DashboardActivity ↓ -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="10dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Notifications"
+            android:textSize="12sp"
+            android:textColor="#6A90C0"
+            android:layout_marginEnd="6dp" />
+
+        <TextView
+            android:id="@+id/tvNavNotificationBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="20dp"
+            android:gravity="center"
+            android:paddingStart="5dp"
+            android:paddingEnd="5dp"
+            android:paddingTop="1dp"
+            android:paddingBottom="1dp"
+            android:text="0"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:background="@drawable/badge_red_circle"
+            android:visibility="gone" />
+
+    </LinearLayout>
 
 </LinearLayout>

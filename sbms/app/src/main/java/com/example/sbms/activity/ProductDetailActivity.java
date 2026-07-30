@@ -262,14 +262,19 @@ public class ProductDetailActivity extends AppCompatActivity {
     private void shareProduct() {
         if (currentProduct == null) return;
 
-        String shareText = "Check out this product:\n\n" +
-                "📦 " + currentProduct.getName() + "\n" +
-                "🏷️ Category: " + currentProduct.getCategory() + "\n" +
-                "💰 Price: KSh " + currentProduct.getPrice() + "\n" +
-                "📊 Stock: " + currentProduct.getStock() + " units\n";
+        String deepLink = "sbms://order?businessId=" + businessId + "&productId=" + productId;
+        String webLink = "https://regrettable-wynter-stenographical.ngrok-free.dev/order?businessId=" + businessId + "&productId=" + productId;
+
+        String shareText = "Open this product to place an order in SBMS app:\n"
+                + webLink + "\n"
+                + deepLink + "\n\n" +
+                currentProduct.getName() + "\n" +
+                "Category: " + currentProduct.getCategory() + "\n" +
+                "Price: KSh " + currentProduct.getPrice() + "\n" +
+                "Stock: " + currentProduct.getStock() + " units\n";
 
         if (currentProduct.getDescription() != null && !currentProduct.getDescription().trim().isEmpty()) {
-            shareText += "📝 " + currentProduct.getDescription() + "\n";
+            shareText += currentProduct.getDescription() + "\n";
         }
 
         shareText += "\nShared from SBMS App";

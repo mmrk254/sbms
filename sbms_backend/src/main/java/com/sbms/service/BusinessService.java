@@ -22,16 +22,27 @@ public class BusinessService {
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public Business register(Business business) {
+        business.setEmail(normalizeEmail(business.getEmail()));
         business.setPasswordHash(passwordEncoder.encode(business.getPasswordHash()));
         return businessRepository.save(business);
     }
 
     public Business login(String email, String password) {
-        Business business = businessRepository.findByEmail(email)
+        String normalizedEmail = normalizeEmail(email);
+        Business business = businessRepository.findByEmailIgnoreCase(normalizedEmail)
                 .orElseThrow(() -> new RuntimeException("Business not found"));
 
-        if (!passwordEncoder.matches(password, business.getPasswordHash())) {
+        String storedPassword = business.getPasswordHash();
+        boolean passwordMatches = passwordEncoder.matches(password, storedPassword);
+        boolean legacyPlainTextMatch = storedPassword != null && storedPassword.equals(password);
+
+        if (!passwordMatches && !legacyPlainTextMatch) {
             throw new RuntimeException("Invalid password");
+        }
+
+        if (legacyPlainTextMatch && storedPassword != null && !storedPassword.startsWith("$2")) {
+            business.setPasswordHash(passwordEncoder.encode(password));
+            businessRepository.save(business);
         }
 
         return business;
@@ -120,5 +131,24 @@ public class BusinessService {
                     return true;
                 })
                 .orElse(false);
+    }
+
+    @Transactional
+    public boolean changePassword(Long businessId, String currentPassword, String newPassword) {
+        return businessRepository.findById(businessId).map(business -> {
+            String storedPassword = business.getPasswordHash();
+            boolean passwordMatches = passwordEncoder.matches(currentPassword, storedPassword);
+            boolean legacyPlainTextMatch = storedPassword != null && storedPassword.equals(currentPassword);
+            if (!passwordMatches && !legacyPlainTextMatch) {
+                return false;
+            }
+            business.setPasswordHash(passwordEncoder.encode(newPassword));
+            businessRepository.save(business);
+            return true;
+        }).orElse(false);
+    }
+
+    private String normalizeEmail(String email) {
+        return email == null ? null : email.trim().toLowerCase();
     }
 }

@@ -85,6 +85,8 @@ public class ExpensesActivity extends AppCompatActivity {
         tvNoExpenses = findViewById(R.id.tvNoExpenses);
         fabAddExpense = findViewById(R.id.fabAddExpense);
         btnAutoGenerateSalaries = findViewById(R.id.btnAutoGenerateSalaries);
+        androidx.appcompat.widget.Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
 
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
@@ -201,6 +203,11 @@ public class ExpensesActivity extends AppCompatActivity {
         });
 
         dialog.show();
+        if (dialog.getWindow() != null) {
+            android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+            int width = (int) (dm.widthPixels * 0.94f);
+            dialog.getWindow().setLayout(width, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
     }
 
     private void createExpense(Expense expense) {

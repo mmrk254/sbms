@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="?android:colorBackground">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/primary" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/tvCommissionRate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Rate: 3%"
+            android:textStyle="bold"
+            android:textSize="18sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Total Sales (month)"
+            android:layout_marginTop="12dp" />
+
+        <TextView
+            android:id="@+id/tvTotalSales"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="KES 0.00"
+            android:textStyle="bold"
+            android:textSize="18sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Commission Earned"
+            android:layout_marginTop="12dp" />
+
+        <TextView
+            android:id="@+id/tvCommissionEarnedValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="KES 0.00"
+            android:textStyle="bold"
+            android:textSize="18sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Requested Withdrawals"
+            android:layout_marginTop="12dp" />
+
+        <TextView
+            android:id="@+id/tvRequestedWithdrawals"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="KES 0.00"
+            android:textStyle="bold"
+            android:textSize="18sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Available To Withdraw"
+            android:layout_marginTop="12dp" />
+
+        <TextView
+            android:id="@+id/tvAvailableWithdrawal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="KES 0.00"
+            android:textStyle="bold"
+            android:textSize="18sp" />
+
+        <Button
+            android:id="@+id/btnWithdrawNow"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="20dp"
+            android:text="Request Withdrawal" />
+
+        <LinearLayout
+            android:id="@+id/layoutPayoutOptions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            android:layout_marginTop="18dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Where do you want this commission transferred?"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnTransferMpesa"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="M-Pesa" />
+
+            <Button
+                android:id="@+id/btnTransferBank"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Bank" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+</LinearLayout>

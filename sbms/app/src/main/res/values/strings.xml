@@ -177,6 +177,10 @@
     <string name="password">Password</string>
     <string name="confirm_password">Confirm Password</string>
     <string name="forgot_password">Forgot Password?</string>
+    <string name="forgot_password_coming_soon">Forgot password is coming soon.</string>
+    <string name="login_to_subshop">Login to Subshop</string>
+    <string name="owner_email">Owner Email</string>
+    <string name="subshop_login_hint">Use the main business name and owner email, then enter subshop email and password.</string>
     <string name="create_account">Create Account</string>
     <string name="already_have_account">Already have an account? Login</string>
     <string name="dont_have_account">Don\'t have an account? Register</string>
@@ -293,5 +297,77 @@
     <string name="error_updating_business_info">Error updating business info</string>
     <string name="error_deleting_account">Error deleting account</string>
     <string name="confirm_logout">Are you sure you want to logout?</string>
+
+    <!-- ADD THESE STRINGS to your existing res/values/strings.xml
+     Place them before the closing </resources> tag -->
+
+    <!-- Subshop -->
+    <string name="subshop_dashboard">Subshop Dashboard</string>
+    <string name="commission">Commission</string>
+    <string name="my_commission">My Commission</string>
+    <string name="total_commission_earned">Total Commission Earned</string>
+    <string name="commission_rate">Commission Rate: 3%</string>
+    <string name="withdraw">Withdraw</string>
+    <string name="feature_coming_soon">This feature is coming soon</string>
+    <string name="send_message">Send Message</string>
+    <string name="message_to_owner">Message to Owner</string>
+    <string name="message_sent">Message sent successfully</string>
+    <string name="type_your_message">Type your message here…</string>
+    <string name="subshop_messages">Messages from Subshops</string>
+    <string name="no_messages">No messages</string>
+    <string name="my_sales">My Sales</string>
+    <string name="my_reports">My Reports</string>
+    <string name="today_overview">Today\'s Overview</string>
+    <string name="withdraw_coming_soon">Withdrawal will be available soon</string>
+    <string name="reports_title">Business Reports</string>
+    <string name="comparative_analysis">Comparative Analysis</string>
+    <string name="period_over_period_comparison">Period-over-Period Comparison</string>
+    <string name="last_7_days">Last 7 Days</string>
+    <string name="last_30_days">Last 30 Days</string>
+    <string name="last_3_months">Last 3 Months</string>
+    <string name="last_12_months">Last 12 Months</string>
+    <string name="current_period">Current Period</string>
+    <string name="failed_to_load_sales_data">Failed to load sales data</string>
+    <string name="excel_saved_message">Excel-compatible file saved to Downloads/SBMS_Reports/%1$s</string>
+    <string name="error_creating_excel">Error creating Excel file: %1$s</string>
+
+    <!-- Settings (extra labels) -->
+    <string name="tap_logo_to_change">Tap logo to change</string>
+    <string name="security">Security</string>
+    <string name="change_password">Change Password</string>
+    <string name="current_password">Current Password</string>
+    <string name="new_password">New Password</string>
+    <string name="confirm_new_password">Confirm New Password</string>
+    <string name="update_password">Update Password</string>
+    <string name="appearance">Appearance</string>
+    <string name="follow_system">Follow System</string>
+
+    <!-- Settings password flow -->
+    <string name="error_password_min_length">Minimum 6 characters</string>
+    <string name="error_password_must_differ">New password must differ from current</string>
+    <string name="error_business_id_not_found">Error: business ID not found</string>
+    <string name="updating">Updating...</string>
+    <string name="password_updated_successfully">Password updated successfully</string>
+    <string name="error_incorrect_current_password">Incorrect current password</string>
+    <string name="logged_out">Logged out</string>
+
+    <!-- Clear/Local actions -->
+    <string name="clear_orders_local">Clear Orders (this device only)</string>
+    <string name="clear_notifications_local">Clear Notifications (this device only)</string>
+    <string name="clear_notifications">Clear Notifications</string>
+    <string name="customer_reviews">Customer Reviews</string>
+    <string name="no_reviews">No reviews.</string>
+    <string name="clear_orders_title">Clear orders</string>
+    <string name="clear_orders_message">Clear orders on this device only?</string>
+    <string name="clear_customer_orders_title">Clear customer orders</string>
+    <string name="clear_customer_orders_message">Clear customer orders on this device only?</string>
+    <string name="clear_notifications_title">Clear notifications</string>
+    <string name="clear_notifications_message">Clear notifications on this device only?</string>
+    <string name="clear_subshop_notifications_message">Clear subshop notifications?</string>
+    <string name="orders_cleared_local">Orders cleared on this device</string>
+    <string name="notifications_cleared_local">Notifications cleared on this device</string>
+    <string name="notifications_cleared">Notifications cleared</string>
+    <string name="notifications_cleared_local_fallback">Notifications cleared locally</string>
+
 
 </resources>

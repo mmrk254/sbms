@@ -119,6 +119,23 @@ public class AuthController {
         }
     }
 
+    @PostMapping("/business/{id}/change-password")
+    public ResponseEntity<?> changePassword(@PathVariable Long id, @RequestBody Map<String, String> request) {
+        String current = request.get("currentPassword");
+        String next = request.get("newPassword");
+        if (current == null || current.isBlank() || next == null || next.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "currentPassword and newPassword are required"));
+        }
+        if (next.length() < 6) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Password must be at least 6 characters"));
+        }
+        boolean updated = businessService.changePassword(id, current, next);
+        if (!updated) {
+            return ResponseEntity.status(401).body(Map.of("message", "Incorrect current password"));
+        }
+        return ResponseEntity.ok(Map.of("message", "Password updated successfully"));
+    }
+
     @GetMapping("/health")
     public ResponseEntity<String> health() {
         return ResponseEntity.ok("ok");

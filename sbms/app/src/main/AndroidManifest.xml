@@ -8,6 +8,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission
@@ -23,6 +24,7 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
+        android:name=".SbmsApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -32,6 +34,15 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Sbms"
         android:usesCleartextTraffic="true">
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_provider_paths" />
+        </provider>
 
         <!-- Launcher / Onboarding -->
         <activity
@@ -50,7 +61,11 @@
         <!-- Main / Dashboard -->
         <activity android:name=".MainActivity" android:exported="true" />
         <activity android:name=".DashboardActivity" android:exported="false" />
-        <activity android:name=".ChatbotActivity" android:exported="false" />
+
+        <!-- ✅ Keyboard is now handled via WindowInsetsCompat in Java code -->
+        <activity android:name=".ChatbotActivity"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="false" />
 
         <!-- Product Activities -->
         <activity
@@ -114,20 +129,76 @@
             android:label="Reports"
             android:theme="@style/AppTheme.NoActionBar" />
 
-
         <activity android:name=".activity.SubshopDashboardActivity"
             android:label="Subshop Dashboard"
             android:theme="@style/AppTheme.NoActionBar" />
-
 
         <activity android:name=".activity.SubshopRegisterActivity"
             android:label="Subshop Register"
             android:theme="@style/AppTheme.NoActionBar" />
 
-
         <activity android:name=".activity.SubshopLoginActivity"
             android:label="Subshop Login"
             android:theme="@style/AppTheme.NoActionBar" />
+        <activity android:name=".activity.SubshopMessagesActivity"
+            android:label="Subshop Messages"
+            android:theme="@style/AppTheme.NoActionBar" />
+        <activity android:name=".activity.SubshopHubActivity"
+            android:label="Subshop"
+            android:theme="@style/AppTheme.NoActionBar" />
+        <activity android:name=".activity.ViewSubshopsActivity"
+            android:label="View Subshops"
+            android:theme="@style/AppTheme.NoActionBar" />
+        <activity android:name=".activity.AdminMessagesActivity"
+            android:label="Messages"
+            android:theme="@style/AppTheme.NoActionBar" />
+        <activity android:name=".activity.OrdersMenuActivity"
+            android:label="Orders"
+            android:theme="@style/AppTheme.NoActionBar" />
+        <activity android:name=".activity.OrdersOverviewActivity"
+            android:label="Orders Overview"
+            android:theme="@style/AppTheme.NoActionBar" />
+        <activity android:name=".activity.ChatActivity"
+            android:label="Chat"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/AppTheme.NoActionBar" />
+        <activity android:name=".activity.SubshopCommissionsActivity"
+            android:label="Commissions"
+            android:theme="@style/AppTheme.NoActionBar" />
+
+        <!-- Customer Order deep link entry -->
+        <activity
+            android:name=".activity.CustomerOrderEntryActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/AppTheme.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="sbms"
+                    android:host="order" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="regrettable-wynter-stenographical.ngrok-free.dev"
+                    android:pathPrefix="/order" />
+            </intent-filter>
+        </activity>
+
+        <!-- Admin: manage customer orders -->
+        <activity
+            android:name=".activity.CustomerOrdersAdminActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme.NoActionBar" />
+
+        <activity android:name=".TermsActivity" />
+        <activity android:name=".PrivacyPolicyActivity" />
 
         <!-- FileProvider for camera/gallery -->
         <provider

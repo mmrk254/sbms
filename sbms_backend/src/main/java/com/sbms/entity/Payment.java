@@ -33,6 +33,12 @@ public class Payment {
     @Column(name = "payment_method", nullable = false, length = 20)
     private String paymentMethod; // "Cash" or "Mpesa"
 
+    @Column(name = "reference_number", length = 120)
+    private String referenceNumber;
+
+    @Column(name = "sale_id")
+    private Long saleId;
+
     @Column(name = "payment_date")
     private LocalDateTime paymentDate;
 

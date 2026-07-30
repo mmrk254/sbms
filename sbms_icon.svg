@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+
+    <!-- Neon glow filter for the S mark -->
+    <filter id="neon" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3"  result="b1"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="b2"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="28" result="b3"/>
+      <feMerge>
+        <feMergeNode in="b3"/>
+        <feMergeNode in="b2"/>
+        <feMergeNode in="b1"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Softer glow for text and accents -->
+    <filter id="glow-soft" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Dark navy radial background -->
+    <radialGradient id="bg-grad" cx="50%" cy="46%" r="65%">
+      <stop offset="0%"   stop-color="#0E1C34"/>
+      <stop offset="100%" stop-color="#040810"/>
+    </radialGradient>
+
+    <!-- Subtle neon center bloom -->
+    <radialGradient id="bloom" cx="50%" cy="47%" r="40%">
+      <stop offset="0%"   stop-color="#00E8FF" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#00E8FF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Diagonal grid texture -->
+    <pattern id="grid" x="0" y="0" width="48" height="48" patternUnits="userSpaceOnUse" patternTransform="rotate(45 512 512)">
+      <line x1="0" y1="0" x2="0" y2="48" stroke="#00E8FF" stroke-opacity="0.025" stroke-width="0.6"/>
+    </pattern>
+
+    <!-- Clip to rounded square -->
+    <clipPath id="icon-clip">
+      <rect width="1024" height="1024" rx="228"/>
+    </clipPath>
+
+  </defs>
+
+  <!-- ── Background layers ── -->
+  <rect width="1024" height="1024" rx="228" fill="url(#bg-grad)"/>
+  <rect width="1024" height="1024" rx="228" fill="url(#grid)"/>
+  <rect width="1024" height="1024" rx="228" fill="url(#bloom)"/>
+
+  <!-- ── Outer decorative rings (very faint) ── -->
+  <circle cx="512" cy="475" r="310" fill="none" stroke="#00E8FF" stroke-opacity="0.045" stroke-width="1"/>
+  <circle cx="512" cy="475" r="248" fill="none" stroke="#00E8FF" stroke-opacity="0.07"  stroke-width="0.8"/>
+
+  <!-- ── Four corner accent marks ── -->
+  <!-- Top-left -->
+  <line x1="112" y1="148" x2="168" y2="148" stroke="#00E8FF" stroke-opacity="0.22" stroke-width="1.5"/>
+  <line x1="112" y1="148" x2="112" y2="204" stroke="#00E8FF" stroke-opacity="0.22" stroke-width="1.5"/>
+  <!-- Top-right -->
+  <line x1="912" y1="148" x2="856" y2="148" stroke="#00E8FF" stroke-opacity="0.22" stroke-width="1.5"/>
+  <line x1="912" y1="148" x2="912" y2="204" stroke="#00E8FF" stroke-opacity="0.22" stroke-width="1.5"/>
+  <!-- Bottom-left -->
+  <line x1="112" y1="876" x2="168" y2="876" stroke="#00E8FF" stroke-opacity="0.22" stroke-width="1.5"/>
+  <line x1="112" y1="876" x2="112" y2="820" stroke="#00E8FF" stroke-opacity="0.22" stroke-width="1.5"/>
+  <!-- Bottom-right -->
+  <line x1="912" y1="876" x2="856" y2="876" stroke="#00E8FF" stroke-opacity="0.22" stroke-width="1.5"/>
+  <line x1="912" y1="876" x2="912" y2="820" stroke="#00E8FF" stroke-opacity="0.22" stroke-width="1.5"/>
+
+  <!-- ── THE S MARK ── -->
+  <!-- Path: top-right → upper arc → mid-left → mid crossing → lower arc → bottom-left -->
+  <path
+    d="M 622 372
+       C 622 312, 576 272, 506 272
+       C 436 272, 382 316, 382 372
+       C 382 428, 440 458, 512 482
+       C 584 506, 642 536, 642 592
+       C 642 648, 592 678, 522 678
+       C 452 678, 398 652, 398 620"
+    fill="none"
+    stroke="#00E8FF"
+    stroke-width="56"
+    stroke-linecap="round"
+    filter="url(#neon)"
+  />
+
+  <!-- ── Divider accent above wordmark ── -->
+  <!-- Left dash -->
+  <line x1="362" y1="746" x2="468" y2="746" stroke="#00E8FF" stroke-opacity="0.4" stroke-width="1.5"/>
+  <!-- Center diamond -->
+  <polygon points="512,736 520,746 512,756 504,746" fill="#00E8FF" fill-opacity="0.55"/>
+  <!-- Right dash -->
+  <line x1="556" y1="746" x2="662" y2="746" stroke="#00E8FF" stroke-opacity="0.4" stroke-width="1.5"/>
+
+  <!-- ── SBMS wordmark ── -->
+  <text
+    x="512" y="816"
+    font-family="'Helvetica Neue', 'Arial Black', sans-serif"
+    font-size="84"
+    font-weight="800"
+    letter-spacing="20"
+    fill="#FFFFFF"
+    fill-opacity="0.96"
+    text-anchor="middle"
+    filter="url(#glow-soft)"
+  >SBMS</text>
+
+  <!-- ── Tagline ── -->
+  <text
+    x="512" y="864"
+    font-family="'Helvetica Neue', 'Arial', sans-serif"
+    font-size="22"
+    font-weight="300"
+    letter-spacing="7"
+    fill="#00E8FF"
+    fill-opacity="0.5"
+    text-anchor="middle"
+  >SMART BUSINESS</text>
+
+</svg>

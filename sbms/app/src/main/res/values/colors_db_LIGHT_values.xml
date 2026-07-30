@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ╔══════════════════════════════════════════════════════════════╗
+  ║  LIGHT THEME  →  place in  res/values/colors_db.xml         ║
+  ╚══════════════════════════════════════════════════════════════╝
+  All layouts must reference these by name (e.g. @color/db_bg)
+  instead of hardcoded hex values so that theme switching works.
+-->
+<resources>
+    <!-- Backgrounds -->
+    <color name="db_bg">#F0F4FF</color>
+    <color name="db_surface">#FFFFFF</color>
+    <color name="db_card_stroke">#DCE3F5</color>
+
+    <!-- Text -->
+    <color name="db_text_primary">#0D1B3E</color>
+    <color name="db_text_secondary">#4A5568</color>
+
+    <!-- Accent / brand -->
+    <color name="db_accent_color">#2563EB</color>
+
+    <!-- Section colours -->
+    <color name="db_low_surface">#FFF5F5</color>
+    <color name="db_low_stroke">#FECACA</color>
+
+    <!-- Navigation -->
+    <color name="db_nav_bg">#FFFFFF</color>
+    <color name="db_bottom_nav_bg">#FFFFFF</color>
+
+    <!-- Chart / misc -->
+    <color name="db_tab_surface">#E8EEFF</color>
+    <color name="db_chart_bg">#FFFFFF</color>
+    <color name="db_toolbar_bg">#2563EB</color>
+    <color name="db_toolbar_title">#FFFFFF</color>
+
+    <!-- Header gradient start/end (used in db_header_bg.xml) -->
+    <color name="db_header_start">#2563EB</color>
+    <color name="db_header_end">#1D4ED8</color>
+</resources>

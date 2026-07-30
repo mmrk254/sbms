@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
@@ -30,4 +31,6 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
             @Param("businessId") Long businessId,
             @Param("startDate") LocalDateTime startDate,
             @Param("endDate") LocalDateTime endDate);
+
+    Optional<Payment> findByBusinessIdAndReferenceNumber(Long businessId, String referenceNumber);
 }

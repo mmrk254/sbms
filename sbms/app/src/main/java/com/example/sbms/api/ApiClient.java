@@ -18,7 +18,7 @@ public class ApiClient {
             return "http://10.0.2.2:8080/";
         } else {
             // Real device connects directly to PC's local IP
-            return "https://regrettable-wynter-stenographical.ngrok-free.dev";
+            return "https://regrettable-wynter-stenographical.ngrok-free.dev/";
         }
     }
 

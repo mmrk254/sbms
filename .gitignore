@@ -1,0 +1,14 @@
+# Android and Spring Boot build outputs
+.gradle/
+**/build/
+**/target/
+**/bin/
+
+# IDE, generated packages, and local tooling
+.idea/
+*.iml
+*.apk
+*.apk.idsig
+**/release/
+uploads/
+*.log

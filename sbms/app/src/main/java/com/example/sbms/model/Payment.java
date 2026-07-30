@@ -6,6 +6,8 @@ public class Payment {
     private String customerName;
     private Double amount;
     private String paymentMethod; // "Cash" or "Mpesa"
+    private String referenceNumber;
+    private Long saleId;
     private String paymentDate;
     private String createdAt;
 
@@ -65,6 +67,22 @@ public class Payment {
 
     public void setPaymentDate(String paymentDate) {
         this.paymentDate = paymentDate;
+    }
+
+    public String getReferenceNumber() {
+        return referenceNumber;
+    }
+
+    public void setReferenceNumber(String referenceNumber) {
+        this.referenceNumber = referenceNumber;
+    }
+
+    public Long getSaleId() {
+        return saleId;
+    }
+
+    public void setSaleId(Long saleId) {
+        this.saleId = saleId;
     }
 
     public String getCreatedAt() {

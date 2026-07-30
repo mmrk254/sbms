@@ -6,440 +6,386 @@
     android:orientation="vertical"
     android:background="@drawable/main_gradient_bg">
 
-    <!-- Upper Part (70% of screen) -->
-    <LinearLayout
+    <!-- ══════════════════════════════════════ -->
+    <!--   SECTION 1 — SBMS Info (65%)          -->
+    <!-- ══════════════════════════════════════ -->
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="0.7"
-        android:orientation="horizontal"
-        android:padding="16dp">
+        android:layout_weight="0.65"
+        android:fillViewport="true"
+        android:overScrollMode="never">
 
-        <!-- Left Side - SBMS Description -->
-        <androidx.cardview.widget.CardView
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:layout_marginEnd="8dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="8dp"
-            android:backgroundTint="#FFFFFF">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:gravity="center">
 
+            <!-- Logo -->
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitCenter"
+                android:src="@drawable/sbms_logo"
+                android:contentDescription="SBMS Logo"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp" />
+
+            <!-- Tagline -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Smart Business Management System"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="@android:color/white"
+                android:textAlignment="center"
+                android:fontFamily="sans-serif-medium"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Everything your business needs — in one powerful platform. From inventory to sales, from finances to insights, SBMS puts you in control."
+                android:textSize="14sp"
+                android:textColor="#D0D8FF"
+                android:textAlignment="center"
+                android:lineSpacingExtra="4dp"
+                android:fontFamily="sans-serif-light"
+                android:layout_marginBottom="24dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp" />
+
+            <!-- Stats Row -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:padding="20dp"
-                android:gravity="center">
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:layout_marginBottom="24dp">
 
-                <!-- SBMS Logo -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="SBMS"
-                    android:textSize="36sp"
-                    android:textStyle="bold"
-                    android:textColor="#667eea"
-                    android:layout_marginBottom="16dp"
-                    android:fontFamily="sans-serif-medium" />
-
-                <!-- Icon -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="📊"
-                    android:textSize="64sp"
-                    android:layout_marginBottom="16dp" />
-
-                <!-- Description -->
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Smart Business Management System"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="#333333"
-                    android:textAlignment="center"
-                    android:layout_marginBottom="12dp"
-                    android:fontFamily="sans-serif-medium" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Streamline your business operations with our comprehensive management solution. Handle inventory, sales and accounting all in one place."
-                    android:textSize="14sp"
-                    android:textColor="#666666"
-                    android:textAlignment="center"
-                    android:lineSpacingExtra="2dp"
-                    android:fontFamily="sans-serif-light" />
-
-                <!-- Features List -->
+                <!-- Stat 1 -->
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:orientation="vertical"
-                    android:layout_marginTop="20dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    android:gravity="center"
+                    android:padding="12dp"
+                    android:background="@drawable/stat_card_bg"
+                    android:layout_marginEnd="6dp">
+                    <TextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:layout_marginBottom="8dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="✓"
-                            android:textSize="16sp"
-                            android:textColor="#4CAF50"
-                            android:textStyle="bold"
-                            android:layout_marginEnd="8dp" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Inventory Management"
-                            android:textSize="12sp"
-                            android:textColor="#555555" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                        android:text="10K+"
+                        android:textSize="22sp"
+                        android:textStyle="bold"
+                        android:textColor="@android:color/white"
+                        android:fontFamily="sans-serif-medium" />
+                    <TextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:layout_marginBottom="8dp">
+                        android:text="Businesses"
+                        android:textSize="11sp"
+                        android:textColor="#B0BBFF"
+                        android:fontFamily="sans-serif-light" />
+                </LinearLayout>
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="✓"
-                            android:textSize="16sp"
-                            android:textColor="#4CAF50"
-                            android:textStyle="bold"
-                            android:layout_marginEnd="8dp" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Sales and Point of Sale"
-                            android:textSize="12sp"
-                            android:textColor="#555555" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                <!-- Stat 2 -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="12dp"
+                    android:background="@drawable/stat_card_bg"
+                    android:layout_marginStart="6dp"
+                    android:layout_marginEnd="6dp">
+                    <TextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
+                        android:text="99%"
+                        android:textSize="22sp"
+                        android:textStyle="bold"
+                        android:textColor="@android:color/white"
+                        android:fontFamily="sans-serif-medium" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Uptime"
+                        android:textSize="11sp"
+                        android:textColor="#B0BBFF"
+                        android:fontFamily="sans-serif-light" />
+                </LinearLayout>
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="✓"
-                            android:textSize="16sp"
-                            android:textColor="#4CAF50"
-                            android:textStyle="bold"
-                            android:layout_marginEnd="8dp" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="AI-Driven Analytics"
-                            android:textSize="12sp"
-                            android:textColor="#555555" />
-                    </LinearLayout>
-
+                <!-- Stat 3 -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="12dp"
+                    android:background="@drawable/stat_card_bg"
+                    android:layout_marginStart="6dp">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="4.9★"
+                        android:textSize="22sp"
+                        android:textStyle="bold"
+                        android:textColor="@android:color/white"
+                        android:fontFamily="sans-serif-medium" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Rating"
+                        android:textSize="11sp"
+                        android:textColor="#B0BBFF"
+                        android:fontFamily="sans-serif-light" />
                 </LinearLayout>
 
             </LinearLayout>
 
-        </androidx.cardview.widget.CardView>
-
-        <!-- Right Side - Top Businesses -->
-        <androidx.cardview.widget.CardView
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:layout_marginStart="8dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="8dp"
-            android:backgroundTint="#FFFFFF">
-
+            <!-- Feature Cards -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:padding="20dp">
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="12dp">
 
-                <!-- Header -->
-                <TextView
-                    android:layout_width="match_parent"
+                <!-- Feature 1 -->
+                <androidx.cardview.widget.CardView
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="Top Businesses"
-                    android:textSize="20sp"
-                    android:textStyle="bold"
-                    android:textColor="#333333"
-                    android:textAlignment="center"
-                    android:layout_marginBottom="16dp"
-                    android:fontFamily="sans-serif-medium" />
-
-                <!-- Trophy Icon -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="🏆"
-                    android:textSize="48sp"
-                    android:layout_gravity="center"
-                    android:layout_marginBottom="16dp" />
-
-                <!-- Business List -->
-                <ScrollView
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1">
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="6dp"
+                    app:cardBackgroundColor="#1E2A6E">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical">
+                        android:orientation="vertical"
+                        android:padding="16dp"
+                        android:gravity="center">
 
-                        <!-- Business Item 1 -->
-                        <LinearLayout
-                            android:layout_width="match_parent"
+                        <ImageView
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:src="@drawable/ic_business"
+                            android:contentDescription="Inventory"
+                            android:layout_marginBottom="8dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:padding="12dp"
-                            android:background="@drawable/business_item_bg"
-                            android:layout_marginBottom="8dp"
-                            android:gravity="center_vertical">
+                            android:text="Inventory"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            android:textColor="@android:color/white"
+                            android:textAlignment="center"
+                            android:layout_marginBottom="4dp"
+                            android:fontFamily="sans-serif-medium" />
 
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="1"
-                                android:textSize="16sp"
-                                android:textStyle="bold"
-                                android:textColor="#FF9800"
-                                android:background="@drawable/rank_circle_bg"
-                                android:gravity="center"
-                                android:layout_marginEnd="12dp"
-                                android:minWidth="32dp"
-                                android:minHeight="32dp" />
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="TechCorp Solutions"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold"
-                                    android:textColor="#333333" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="$2.5M Revenue"
-                                    android:textSize="12sp"
-                                    android:textColor="#666666" />
-                            </LinearLayout>
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="📈"
-                                android:textSize="16sp" />
-
-                        </LinearLayout>
-
-                        <!-- Business Item 2 -->
-                        <LinearLayout
-                            android:layout_width="match_parent"
+                        <TextView
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:padding="12dp"
-                            android:background="@drawable/business_item_bg"
-                            android:layout_marginBottom="8dp"
-                            android:gravity="center_vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="2"
-                                android:textSize="16sp"
-                                android:textStyle="bold"
-                                android:textColor="#9E9E9E"
-                                android:background="@drawable/rank_circle_bg"
-                                android:gravity="center"
-                                android:layout_marginEnd="12dp"
-                                android:minWidth="32dp"
-                                android:minHeight="32dp" />
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Green Valley Farm"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold"
-                                    android:textColor="#333333" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="$1.8M Revenue"
-                                    android:textSize="12sp"
-                                    android:textColor="#666666" />
-                            </LinearLayout>
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="🌱"
-                                android:textSize="16sp" />
-
-                        </LinearLayout>
-
-                        <!-- Business Item 3 -->
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:padding="12dp"
-                            android:background="@drawable/business_item_bg"
-                            android:layout_marginBottom="8dp"
-                            android:gravity="center_vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="3"
-                                android:textSize="16sp"
-                                android:textStyle="bold"
-                                android:textColor="#795548"
-                                android:background="@drawable/rank_circle_bg"
-                                android:gravity="center"
-                                android:layout_marginEnd="12dp"
-                                android:minWidth="32dp"
-                                android:minHeight="32dp" />
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Urban Retail Co."
-                                    android:textSize="14sp"
-                                    android:textStyle="bold"
-                                    android:textColor="#333333" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="$1.2M Revenue"
-                                    android:textSize="12sp"
-                                    android:textColor="#666666" />
-                            </LinearLayout>
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="🏪"
-                                android:textSize="16sp" />
-
-                        </LinearLayout>
+                            android:text="Track stock in real time"
+                            android:textSize="10sp"
+                            android:textColor="#9BA8D0"
+                            android:textAlignment="center"
+                            android:fontFamily="sans-serif-light" />
 
                     </LinearLayout>
+                </androidx.cardview.widget.CardView>
 
-                </ScrollView>
+                <!-- Feature 2 -->
+                <androidx.cardview.widget.CardView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:layout_marginEnd="6dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="6dp"
+                    app:cardBackgroundColor="#1E2A6E">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp"
+                        android:gravity="center">
+
+                        <ImageView
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:src="@drawable/ic_sales"
+                            android:contentDescription="Sales"
+                            android:layout_marginBottom="8dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Sales and POS"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            android:textColor="@android:color/white"
+                            android:textAlignment="center"
+                            android:layout_marginBottom="4dp"
+                            android:fontFamily="sans-serif-medium" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Fast &amp; smart checkout"
+                            android:textSize="10sp"
+                            android:textColor="#9BA8D0"
+                            android:textAlignment="center"
+                            android:fontFamily="sans-serif-light" />
+
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Feature 3 -->
+                <androidx.cardview.widget.CardView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="6dp"
+                    app:cardBackgroundColor="#1E2A6E">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp"
+                        android:gravity="center">
+
+                        <ImageView
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:src="@drawable/ic_analytics"
+                            android:contentDescription="Analytics"
+                            android:layout_marginBottom="8dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Analytics"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            android:textColor="@android:color/white"
+                            android:textAlignment="center"
+                            android:layout_marginBottom="4dp"
+                            android:fontFamily="sans-serif-medium" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="AI-driven insights"
+                            android:textSize="10sp"
+                            android:textColor="#9BA8D0"
+                            android:textAlignment="center"
+                            android:fontFamily="sans-serif-light" />
+
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
 
             </LinearLayout>
 
-        </androidx.cardview.widget.CardView>
+        </LinearLayout>
 
-    </LinearLayout>
+    </ScrollView>
 
-    <!-- Lower Part (30% of screen) -->
+    <!-- ══════════════════════════════════════ -->
+    <!--   SECTION 2 — CTA (35%)               -->
+    <!-- ══════════════════════════════════════ -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="0.3"
+        android:layout_weight="0.35"
         android:orientation="vertical"
-        android:padding="24dp"
-        android:gravity="center">
+        android:gravity="center"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="28dp"
+        android:background="@drawable/cta_section_bg">
 
-        <!-- Welcome Message -->
+        <!-- Decorative accent line -->
+        <View
+            android:layout_width="48dp"
+            android:layout_height="4dp"
+            android:background="@drawable/accent_divider_bg"
+            android:layout_marginBottom="16dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Ready to grow your business?"
-            android:textSize="24sp"
+            android:text="Ready to Grow Your Business?"
+            android:textSize="22sp"
             android:textStyle="bold"
             android:textColor="@android:color/white"
-            android:layout_marginBottom="8dp"
-            android:fontFamily="sans-serif-medium" />
+            android:textAlignment="center"
+            android:fontFamily="sans-serif-medium"
+            android:layout_marginBottom="6dp" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Join thousands of successful businesses using SBMS"
-            android:textSize="16sp"
-            android:textColor="#E0E0E0"
-            android:layout_marginBottom="32dp"
-            android:fontFamily="sans-serif-light" />
+            android:text="Join thousands of successful businesses already using SBMS"
+            android:textSize="13sp"
+            android:textColor="#C0CAFF"
+            android:textAlignment="center"
+            android:fontFamily="sans-serif-light"
+            android:layout_marginBottom="24dp" />
 
-        <!-- Button Container -->
+        <!-- Buttons -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center">
 
-            <!-- Jump Back (Login) Button -->
+            <!-- Login Button -->
             <Button
                 android:id="@+id/btnLogin"
                 android:layout_width="0dp"
-                android:layout_height="56dp"
+                android:layout_height="54dp"
                 android:layout_weight="1"
                 android:layout_marginEnd="8dp"
                 android:background="@drawable/login_button_bg"
-                android:text="Jump Back"
+                android:text="Jump Back In!"
                 android:textColor="@android:color/white"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:textStyle="bold"
-                android:elevation="4dp"
+                android:letterSpacing="0.05"
+                android:elevation="6dp"
                 android:stateListAnimator="@null" />
 
-            <!-- Register Business Button -->
+            <!-- Register Button -->
             <Button
                 android:id="@+id/btnRegister"
                 android:layout_width="0dp"
-                android:layout_height="56dp"
+                android:layout_height="54dp"
                 android:layout_weight="1"
                 android:layout_marginStart="8dp"
                 android:background="@drawable/register_button_bg"
-                android:text="Register Business"
-                android:textColor="@color/white"
-                android:textSize="16sp"
+                android:text="Get Started"
+                android:textColor="@android:color/white"
+                android:textSize="15sp"
                 android:textStyle="bold"
-                android:elevation="4dp"
+                android:letterSpacing="0.05"
+                android:elevation="6dp"
                 android:stateListAnimator="@null" />
 
         </LinearLayout>
@@ -447,4 +393,3 @@
     </LinearLayout>
 
 </LinearLayout>
-

@@ -8,6 +8,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -15,6 +16,9 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
+
+import com.bumptech.glide.load.DecodeFormat;
+import com.bumptech.glide.Glide;
 
 public class OnboardingActivity extends AppCompatActivity {
 
@@ -24,16 +28,14 @@ public class OnboardingActivity extends AppCompatActivity {
 
     private OnboardingPage[] pages = {
             new OnboardingPage(
-                    "SBMS",
                     "Welcome to SBMS",
-                    "Smart Business Management System - Your all-in-one solution for modern business operations",
-                    "🚀"
+                    "Smart Business Management System  Your all-in-one solution for modern business operations",
+                    R.drawable.on1
             ),
             new OnboardingPage(
-                    "SBMS",
                     "Your Business Management Made Easier",
                     "Streamline operations, automate processes, and make data-driven decisions with our comprehensive management platform",
-                    "⚡"
+                    R.drawable.on2
             )
     };
 
@@ -57,6 +59,7 @@ public class OnboardingActivity extends AppCompatActivity {
     private void setupViewPager() {
         OnboardingAdapter adapter = new OnboardingAdapter();
         viewPager.setAdapter(adapter);
+        viewPager.setOffscreenPageLimit(1);
 
         viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
@@ -94,10 +97,8 @@ public class OnboardingActivity extends AppCompatActivity {
 
             if (i == position) {
                 background.setColor(Color.WHITE);
-                dot.animate().scaleX(1.3f).scaleY(1.3f).setDuration(300);
             } else {
                 background.setColor(Color.parseColor("#66FFFFFF"));
-                dot.animate().scaleX(1.0f).scaleY(1.0f).setDuration(300);
             }
             dot.setBackground(background);
         }
@@ -106,10 +107,8 @@ public class OnboardingActivity extends AppCompatActivity {
     private void updateSkipButton(int position) {
         if (position == pages.length - 1) {
             btnSkip.setVisibility(View.VISIBLE);
-            btnSkip.animate().alpha(1.0f).translationY(0).setDuration(300);
         } else {
-            btnSkip.animate().alpha(0.0f).translationY(50).setDuration(300)
-                    .withEndAction(() -> btnSkip.setVisibility(View.GONE));
+            btnSkip.setVisibility(View.GONE);
         }
     }
 
@@ -147,42 +146,49 @@ public class OnboardingActivity extends AppCompatActivity {
     }
 
     private class OnboardingViewHolder extends RecyclerView.ViewHolder {
-        private TextView tvLogo, tvTitle, tvSubtitle, tvIllustration;
+        private ImageView ivBackground;
+        private ImageView ivLogo;
+        private TextView tvTitle, tvSubtitle;
 
         public OnboardingViewHolder(@NonNull View itemView) {
             super(itemView);
-            tvLogo = itemView.findViewById(R.id.tvLogo);
+            ivBackground = itemView.findViewById(R.id.ivBackground);
+            ivLogo = itemView.findViewById(R.id.ivLogo);
             tvTitle = itemView.findViewById(R.id.tvTitle);
             tvSubtitle = itemView.findViewById(R.id.tvSubtitle);
-            tvIllustration = itemView.findViewById(R.id.tvIllustration);
         }
 
         public void bind(OnboardingPage page) {
-            tvLogo.setText(page.logo);
+            Glide.with(itemView)
+                    .load(page.backgroundResId)
+                    .centerCrop()
+                    .format(DecodeFormat.PREFER_RGB_565)
+                    .thumbnail(0.25f)
+                    .dontAnimate()
+                    .into(ivBackground);
+            Glide.with(itemView)
+                    .load(R.drawable.sbms_logo)
+                    .fitCenter()
+                    .format(DecodeFormat.PREFER_RGB_565)
+                    .dontAnimate()
+                    .into(ivLogo);
             tvTitle.setText(page.title);
             tvSubtitle.setText(page.subtitle);
-            tvIllustration.setText(page.illustration);
 
-            // Add entrance animation
-            itemView.setAlpha(0f);
-            itemView.setTranslationY(100f);
-            itemView.animate()
-                    .alpha(1f)
-                    .translationY(0f)
-                    .setDuration(600)
-                    .start();
+            // Keep it static for smooth swiping (no entrance animations)
+            itemView.setAlpha(1f);
+            itemView.setTranslationY(0f);
         }
     }
 
     private static class OnboardingPage {
-        String logo, title, subtitle, illustration;
+        String title, subtitle;
+        int backgroundResId;
 
-        OnboardingPage(String logo, String title, String subtitle, String illustration) {
-            this.logo = logo;
+        OnboardingPage(String title, String subtitle, int backgroundResId) {
             this.title = title;
             this.subtitle = subtitle;
-            this.illustration = illustration;
+            this.backgroundResId = backgroundResId;
         }
     }
 }
-

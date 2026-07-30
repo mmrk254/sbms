@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/login_gradient_bg">
+
+    <!-- Top Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="16dp"
+        android:paddingTop="40dp">
+
+        <TextView
+            android:id="@+id/btnBack"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/icon_glow_bg"
+            android:contentDescription="Back"
+            android:text="&#8592;"
+            android:textSize="22sp"
+            android:textColor="@android:color/white"
+            android:gravity="center"
+            android:padding="8dp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Privacy Policy"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="@android:color/white"
+            android:fontFamily="sans-serif-medium"
+            android:textAlignment="center"
+            android:layout_marginEnd="40dp" />
+
+    </LinearLayout>
+
+    <!-- Content Card -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="16dp"
+        android:overScrollMode="never">
+
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="16dp"
+            app:cardBackgroundColor="#F4F6FF">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="28dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="PRIVACY POLICY"
+                    android:textSize="11sp"
+                    android:textColor="#667eea"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.15"
+                    android:fontFamily="sans-serif-medium"
+                    android:layout_marginBottom="4dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Last updated: January 2025"
+                    android:textSize="12sp"
+                    android:textColor="#9090AA"
+                    android:fontFamily="sans-serif-light"
+                    android:layout_marginBottom="20dp" />
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="1. Information We Collect"
+                    android:textSize="16sp" android:textStyle="bold" android:textColor="#1A237E"
+                    android:fontFamily="sans-serif-medium" android:layout_marginBottom="8dp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="SBMS collects business information you provide when registering, including business name, category, and account credentials. We also collect operational data such as sales records, inventory entries, employee details, and expense logs that you enter into the application."
+                    android:textSize="14sp" android:textColor="#444466" android:fontFamily="sans-serif-light"
+                    android:lineSpacingExtra="4dp" android:layout_marginBottom="20dp" />
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="2. How We Use Your Information"
+                    android:textSize="16sp" android:textStyle="bold" android:textColor="#1A237E"
+                    android:fontFamily="sans-serif-medium" android:layout_marginBottom="8dp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="Your data is used exclusively to provide SBMS services: storing your business records, generating reports, and enabling the AI assistant to answer queries about your business. We do not sell, trade, or rent your data to third parties."
+                    android:textSize="14sp" android:textColor="#444466" android:fontFamily="sans-serif-light"
+                    android:lineSpacingExtra="4dp" android:layout_marginBottom="20dp" />
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="3. Data Storage and Security"
+                    android:textSize="16sp" android:textStyle="bold" android:textColor="#1A237E"
+                    android:fontFamily="sans-serif-medium" android:layout_marginBottom="8dp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="Your data is stored on a secure backend server. We implement reasonable security measures to protect your information from unauthorized access. Passwords are never stored in plain text. You are responsible for keeping your login credentials confidential."
+                    android:textSize="14sp" android:textColor="#444466" android:fontFamily="sans-serif-light"
+                    android:lineSpacingExtra="4dp" android:layout_marginBottom="20dp" />
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="4. Your Rights"
+                    android:textSize="16sp" android:textStyle="bold" android:textColor="#1A237E"
+                    android:fontFamily="sans-serif-medium" android:layout_marginBottom="8dp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="You may access, modify, or delete your business data at any time within the application. You may also request complete account deletion from the Settings screen, which will permanently remove all your data from our servers."
+                    android:textSize="14sp" android:textColor="#444466" android:fontFamily="sans-serif-light"
+                    android:lineSpacingExtra="4dp" android:layout_marginBottom="20dp" />
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="5. Contact"
+                    android:textSize="16sp" android:textStyle="bold" android:textColor="#1A237E"
+                    android:fontFamily="sans-serif-medium" android:layout_marginBottom="8dp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="For privacy inquiries, please contact the SBMS development team. This application was created in 2025 by Mark Mutuku Kyalo."
+                    android:textSize="14sp" android:textColor="#444466" android:fontFamily="sans-serif-light"
+                    android:lineSpacingExtra="4dp" android:layout_marginBottom="8dp" />
+
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:background="#E0E4FF" android:layout_marginTop="8dp" android:layout_marginBottom="16dp" />
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="&#169; 2025 Mark Mutuku Kyalo — SBMS. All rights reserved."
+                    android:textSize="12sp" android:textColor="#9090AA"
+                    android:textAlignment="center" android:fontFamily="sans-serif-light" />
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+    </ScrollView>
+
+</LinearLayout>

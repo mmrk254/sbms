@@ -1,40 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center"
-    android:padding="32dp">
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/ivBackground"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#55101935" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="32dp">
 
     <!-- Logo -->
-    <TextView
-        android:id="@+id/tvLogo"
-        android:layout_width="wrap_content"
+    <ImageView
+        android:id="@+id/ivLogo"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="SBMS"
-        android:textSize="48sp"
-        android:textColor="@android:color/white"
-        android:textStyle="bold"
-        android:fontFamily="sans-serif-medium"
-        android:layout_marginBottom="16dp" />
-
-    <!-- Illustration Container -->
-    <FrameLayout
-        android:layout_width="200dp"
-        android:layout_height="200dp"
-        android:layout_marginTop="32dp"
-        android:layout_marginBottom="32dp"
-        android:background="@drawable/edittext_bg">
-
-        <TextView
-            android:id="@+id/tvIllustration"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:textSize="80sp"
-            android:text="🚀" />
-
-    </FrameLayout>
+        android:scaleType="fitCenter"
+        android:adjustViewBounds="true"
+        android:contentDescription="SBMS Logo"
+        android:layout_marginBottom="32dp" />
 
     <!-- Main Title -->
     <TextView
@@ -54,7 +50,7 @@
         android:id="@+id/tvSubtitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Smart Business Management System - Your all-in-one solution for modern business operations"
+        android:text="Smart Business Management System  Your all-in-one solution for modern business operations"
         android:textSize="18sp"
         android:textColor="#E0E0E0"
         android:textAlignment="center"
@@ -64,5 +60,6 @@
         android:layout_marginBottom="32dp"
         android:fontFamily="sans-serif-light" />
 
-</LinearLayout>
+    </LinearLayout>
 
+</FrameLayout>

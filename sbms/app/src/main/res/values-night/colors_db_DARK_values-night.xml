@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ╔══════════════════════════════════════════════════════════════╗
+  ║  DARK THEME  →  place in  res/values-night/colors_db.xml    ║
+  ╚══════════════════════════════════════════════════════════════╝
+-->
+<resources>
+    <!-- Backgrounds -->
+    <color name="db_bg">#080F1F</color>
+    <color name="db_surface">#0E1C35</color>
+    <color name="db_card_stroke">#162340</color>
+
+    <!-- Text -->
+    <color name="db_text_primary">#FFFFFF</color>
+    <color name="db_text_secondary">#8BA3CC</color>
+
+    <!-- Accent / brand -->
+    <color name="db_accent_color">#4D8BF5</color>
+
+    <!-- Section colours -->
+    <color name="db_low_surface">#1A0C0C</color>
+    <color name="db_low_stroke">#5C1A1A</color>
+
+    <!-- Navigation -->
+    <color name="db_nav_bg">#0A1220</color>
+    <color name="db_bottom_nav_bg">#0A1220</color>
+
+    <!-- Chart / misc -->
+    <color name="db_tab_surface">#0E1C35</color>
+    <color name="db_chart_bg">#0E1C35</color>
+    <color name="db_toolbar_bg">#0A1220</color>
+    <color name="db_toolbar_title">#FFFFFF</color>
+
+    <!-- Header gradient start/end -->
+    <color name="db_header_start">#0D2154</color>
+    <color name="db_header_end">#162340</color>
+</resources>

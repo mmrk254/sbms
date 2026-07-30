@@ -3,7 +3,16 @@
     <style name="Base.Theme.Sbms" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your light theme here. -->
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@color/primary_purple_dark</item>
     </style>
 
     <style name="Theme.Sbms" parent="Base.Theme.Sbms" />
+
+    <!-- ✅ FIX: Chatbot theme with fullscreen disabled so adjustResize works with keyboard -->
+    <style name="Theme.Sbms.Chatbot" parent="Base.Theme.Sbms">
+        <item name="android:windowFullscreen">false</item>
+        <item name="android:windowTranslucentStatus">false</item>
+    </style>
+
 </resources>

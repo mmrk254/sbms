@@ -53,6 +53,8 @@ public class PaymentService {
         payment.setCustomerName(requestDto.getCustomerName());
         payment.setAmount(requestDto.getAmount());
         payment.setPaymentMethod(requestDto.getPaymentMethod());
+        payment.setReferenceNumber(requestDto.getReferenceNumber());
+        payment.setSaleId(requestDto.getSaleId());
         payment.setPaymentDate(LocalDateTime.now());
 
         Payment savedPayment = paymentRepository.save(payment);
@@ -66,6 +68,8 @@ public class PaymentService {
                     payment.setCustomerName(requestDto.getCustomerName());
                     payment.setAmount(requestDto.getAmount());
                     payment.setPaymentMethod(requestDto.getPaymentMethod());
+                    payment.setReferenceNumber(requestDto.getReferenceNumber());
+                    payment.setSaleId(requestDto.getSaleId());
 
                     Payment updatedPayment = paymentRepository.save(payment);
                     return convertToDto(updatedPayment);
@@ -89,6 +93,8 @@ public class PaymentService {
         dto.setCustomerName(payment.getCustomerName());
         dto.setAmount(payment.getAmount());
         dto.setPaymentMethod(payment.getPaymentMethod());
+        dto.setReferenceNumber(payment.getReferenceNumber());
+        dto.setSaleId(payment.getSaleId());
         dto.setPaymentDate(payment.getPaymentDate());
         dto.setCreatedAt(payment.getCreatedAt());
         return dto;

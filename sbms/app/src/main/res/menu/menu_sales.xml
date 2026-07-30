@@ -2,11 +2,25 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <item
-        android:id="@+id/action_toggle_today"
-        android:title="Show Today"
-        android:icon="@android:drawable/ic_menu_today"
-        app:showAsAction="ifRoom|withText" />
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/action_filter_all_time"
+            android:title="All time"
+            android:checkable="true"
+            app:showAsAction="never" />
+
+        <item
+            android:id="@+id/action_filter_today"
+            android:title="Today"
+            android:checkable="true"
+            app:showAsAction="never" />
+
+        <item
+            android:id="@+id/action_filter_timeline"
+            android:title="Specific timeline"
+            android:checkable="true"
+            app:showAsAction="never" />
+    </group>
 
     <item
         android:id="@+id/action_refresh"

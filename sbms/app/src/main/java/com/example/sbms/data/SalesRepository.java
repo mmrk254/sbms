@@ -33,7 +33,7 @@ public class SalesRepository {
         values.put(DatabaseHelper.COLUMN_CATEGORY, sale.getCategory());
         values.put(DatabaseHelper.COLUMN_TIMESTAMP, sale.getTimestampMillis());
         values.put(DatabaseHelper.COLUMN_RECEIPT_URI, sale.getReceiptUriString());
-        values.put(DatabaseHelper.COLUMN_PAYMENT_METHOD, sale.paymentMethod);
+        values.put(DatabaseHelper.COLUMN_PAYMENT_METHOD, sale.getPaymentMethod());
         values.put(DatabaseHelper.COLUMN_PAID, sale.paid ? 1 : 0);
 
         long id = db.insert(DatabaseHelper.TABLE_SALES, null, values);
@@ -55,7 +55,7 @@ public class SalesRepository {
         values.put(DatabaseHelper.COLUMN_CATEGORY, sale.getCategory());
         values.put(DatabaseHelper.COLUMN_TIMESTAMP, sale.getTimestampMillis());
         values.put(DatabaseHelper.COLUMN_RECEIPT_URI, sale.getReceiptUriString());
-        values.put(DatabaseHelper.COLUMN_PAYMENT_METHOD, sale.paymentMethod);
+        values.put(DatabaseHelper.COLUMN_PAYMENT_METHOD, sale.getPaymentMethod());
         values.put(DatabaseHelper.COLUMN_PAID, sale.paid ? 1 : 0);
 
         int rows = db.update(DatabaseHelper.TABLE_SALES, values,
@@ -150,7 +150,7 @@ public class SalesRepository {
         sale.setCategory(cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_CATEGORY)));
         sale.setTimestampMillis(cursor.getLong(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_TIMESTAMP)));
         sale.setReceiptUriString(cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_RECEIPT_URI)));
-        sale.paymentMethod = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_PAYMENT_METHOD));
+        sale.setPaymentMethod(cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_PAYMENT_METHOD)));
         sale.paid = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_PAID)) == 1;
 
         return sale;

@@ -14,40 +14,52 @@
         android:padding="24dp"
         android:gravity="center">
 
-        <!-- Logo Section -->
+        <!-- Header Section -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:gravity="center"
-            android:layout_marginTop="20dp"
-            android:layout_marginBottom="30dp">
+            android:layout_marginTop="32dp"
+            android:layout_marginBottom="24dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="SBMS"
-                android:textSize="40sp"
-                android:textStyle="bold"
-                android:textColor="@android:color/white"
-                android:fontFamily="sans-serif-medium"
-                android:layout_marginBottom="8dp" />
+            <!-- Icon with glowing circular background -->
+            <FrameLayout
+                android:layout_width="100dp"
+                android:layout_height="100dp"
+                android:layout_marginBottom="20dp">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/icon_glow_bg" />
+
+                <ImageView
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_gravity="center"
+                    android:scaleType="fitCenter"
+                    android:adjustViewBounds="true"
+                    android:src="@drawable/ic_register"
+                    android:contentDescription="Register Icon" />
+            </FrameLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Register Your Business"
-                android:textSize="22sp"
-                android:textColor="#E0E0E0"
-                android:fontFamily="sans-serif-light" />
+                android:textSize="26sp"
+                android:textStyle="bold"
+                android:textColor="@android:color/white"
+                android:fontFamily="sans-serif-medium"
+                android:layout_marginBottom="6dp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Join thousands of successful businesses"
                 android:textSize="14sp"
-                android:textColor="#CCCCCC"
-                android:layout_marginTop="4dp"
+                android:textColor="@color/purple_900"
                 android:fontFamily="sans-serif-light" />
 
         </LinearLayout>
@@ -57,7 +69,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:cardCornerRadius="24dp"
-            app:cardElevation="12dp"
+            app:cardElevation="16dp"
+            app:cardBackgroundColor="#F4F6FF"
             android:layout_marginBottom="20dp">
 
             <LinearLayout
@@ -65,6 +78,18 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:padding="28dp">
+
+                <!-- Section label -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="BUSINESS DETAILS"
+                    android:textSize="11sp"
+                    android:textColor="#667eea"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.15"
+                    android:fontFamily="sans-serif-medium"
+                    android:layout_marginBottom="16dp" />
 
                 <!-- Business Name Input -->
                 <com.google.android.material.textfield.TextInputLayout
@@ -154,6 +179,25 @@
 
                 </com.google.android.material.textfield.TextInputLayout>
 
+                <!-- Divider between details sections -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#E0E4FF"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Section label 2 -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="BUSINESS INFO"
+                    android:textSize="11sp"
+                    android:textColor="#667eea"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.15"
+                    android:fontFamily="sans-serif-medium"
+                    android:layout_marginBottom="16dp" />
+
                 <!-- Category Spinner -->
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilCategory"
@@ -172,13 +216,11 @@
                         android:id="@+id/actvCategory"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/app_name"
                         android:inputType="none"
                         android:textSize="15sp"
                         tools:ignore="SpeakableTextPresentCheck" />
 
                 </com.google.android.material.textfield.TextInputLayout>
-
 
                 <!-- Location Input -->
                 <com.google.android.material.textfield.TextInputLayout
@@ -201,6 +243,25 @@
                         android:textSize="15sp" />
 
                 </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Divider -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#E0E4FF"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Section label 3 -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="SECURITY"
+                    android:textSize="11sp"
+                    android:textColor="#667eea"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.15"
+                    android:fontFamily="sans-serif-medium"
+                    android:layout_marginBottom="16dp" />
 
                 <!-- Password Input -->
                 <com.google.android.material.textfield.TextInputLayout
@@ -250,12 +311,14 @@
 
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <!-- Terms and Conditions Checkbox -->
+                <!-- Terms and Conditions -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
+                    android:background="@drawable/terms_box_bg"
+                    android:padding="12dp"
                     android:layout_marginBottom="24dp">
 
                     <CheckBox
@@ -270,7 +333,7 @@
                         android:layout_weight="1"
                         android:text="I agree to the Terms and Conditions and Privacy Policy"
                         android:textSize="13sp"
-                        android:textColor="#666666"
+                        android:textColor="#444466"
                         android:layout_marginStart="8dp" />
 
                 </LinearLayout>
@@ -279,17 +342,30 @@
                 <Button
                     android:id="@+id/btnRegister"
                     android:layout_width="match_parent"
-                    android:layout_height="56dp"
+                    android:layout_height="54dp"
                     android:background="@drawable/register_button_gradient_bg"
                     android:text="Create Business Account"
                     android:textColor="@android:color/white"
-                    android:textSize="16sp"
+                    android:textSize="15sp"
                     android:textStyle="bold"
+                    android:letterSpacing="0.05"
                     android:layout_marginBottom="16dp"
-                    android:elevation="4dp"
+                    android:elevation="6dp"
                     android:stateListAnimator="@null" />
 
-                <!-- Progress Bar (initially hidden) -->
+                <Button
+                    android:id="@+id/btnGoogleRegisterComingSoon"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginBottom="12dp"
+                    android:backgroundTint="#FFFFFF"
+                    android:text="Register with Google (Coming Soon)"
+                    android:textAllCaps="false"
+                    android:textColor="#374151"
+                    android:drawableStart="@drawable/ic_google"
+                    android:drawablePadding="10dp" />
+
+                <!-- Progress Bar -->
                 <ProgressBar
                     android:id="@+id/progressBar"
                     android:layout_width="wrap_content"
@@ -308,19 +384,20 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center"
-            android:layout_marginTop="16dp">
+            android:layout_marginTop="8dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Already have an account? "
                 android:textSize="15sp"
-                android:textColor="#CCCCCC" />
+                android:textColor="#C0CAFF" />
 
             <TextView
                 android:id="@+id/tvLoginLink"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
+                android:gravity="center_vertical"
                 android:text="Sign In"
                 android:textSize="15sp"
                 android:textColor="@android:color/white"
@@ -328,7 +405,55 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:padding="8dp" />
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp" />
+
+        </LinearLayout>
+
+        <!-- Terms & Privacy Links -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginTop="12dp">
+
+            <TextView
+                android:id="@+id/tvTermsLink"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:gravity="center_vertical"
+                android:text="Terms &amp; Conditions"
+                android:textSize="13sp"
+                android:textColor="#B0BBFF"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="•"
+                android:textSize="13sp"
+                android:textColor="#606880"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp" />
+
+            <TextView
+                android:id="@+id/tvPrivacyLink"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:gravity="center_vertical"
+                android:text="Privacy Policy"
+                android:textSize="13sp"
+                android:textColor="#B0BBFF"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp" />
 
         </LinearLayout>
 
@@ -338,13 +463,15 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="← Back to Main"
-            android:textSize="15sp"
-            android:textColor="#CCCCCC"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="20dp"
+            android:textSize="14sp"
+            android:textColor="@color/purple_600"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="32dp"
             android:clickable="true"
             android:focusable="true"
             android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:minHeight="48dp"
+            android:gravity="center"
             android:padding="8dp" />
 
     </LinearLayout>

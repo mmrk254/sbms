@@ -22,7 +22,7 @@ public class InventoryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
     public interface OnSellClickListener {
         void onSellClicked(@NonNull Product product);
 
-        void performSale(Product product, String customer, int qty, BigDecimal amount, String mpesa, boolean b);
+        void performSale(Product product, String customer, int qty, BigDecimal amount, String paymentMethod, boolean paid, String referenceNumber);
     }
 
     public static class Section {

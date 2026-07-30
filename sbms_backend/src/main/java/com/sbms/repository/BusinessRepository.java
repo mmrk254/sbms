@@ -13,6 +13,8 @@ import java.util.Optional;
 public interface BusinessRepository extends JpaRepository<Business, Long> {
 
     Optional<Business> findByEmail(String email);
+    Optional<Business> findByEmailIgnoreCase(String email);
+    Optional<Business> findByBusinessNameIgnoreCaseAndEmailIgnoreCase(String businessName, String email);
 
     @Query(value = "SELECT b.id, b.business_name, b.owner_name, b.business_category, " +
             "COALESCE(SUM(s.amount_paid_kes), 0) as total_sales " +

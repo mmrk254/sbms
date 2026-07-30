@@ -8,7 +8,9 @@
     android:layout_height="match_parent"
     tools:openDrawer="start">
 
-    <!-- Main Content -->
+    <!-- ═══════════════════════════════════════════════════════
+         Main Content
+    ═══════════════════════════════════════════════════════ -->
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
@@ -22,15 +24,61 @@
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
                 android:background="@color/primary"
-                app:popupTheme="@style/ThemeOverlay.AppCompat.Light"/>
+                android:paddingTop="6dp"
+                app:popupTheme="@style/ThemeOverlay.AppCompat.Light">
+
+                <!-- Notification badge overlay on toolbar -->
+                <FrameLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical|end"
+                    android:layout_marginEnd="8dp"
+                    android:layout_marginTop="6dp">
+
+                    <ImageView
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:src="@drawable/ic_notifications"
+                        app:tint="@android:color/white"
+                        android:padding="4dp" />
+
+                    <!-- Red badge dot + count -->
+                    <FrameLayout
+                        android:id="@+id/notificationBadgeContainer"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="top|end"
+                        android:background="@drawable/badge_red_circle"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/tvNotificationBadge"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:textColor="@android:color/white"
+                            android:text="0" />
+
+                    </FrameLayout>
+
+                </FrameLayout>
+
+            </androidx.appcompat.widget.Toolbar>
 
         </com.google.android.material.appbar.AppBarLayout>
+
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/swipeRefreshSubshop"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            app:layout_behavior="@string/appbar_scrolling_view_behavior"
-            android:background="@color/background_light">
+            android:background="?android:colorBackground">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -38,7 +86,7 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <!-- Welcome Section -->
+                <!-- ── Welcome ───────────────────────────────── -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -51,16 +99,16 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="20dp"
-                        android:background="@drawable/gradient_background">
+                        android:background="@drawable/db_header_bg_light">
 
                         <TextView
-                            android:id="@+id/tvWelcomeMessage"
+                            android:id="@+id/tvEmployeeName"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Welcome, Employee!"
-                            android:textSize="24sp"
+                            android:text="Welcome!"
+                            android:textSize="22sp"
                             android:textStyle="bold"
-                            android:textColor="@color/white"/>
+                            android:textColor="@color/text_primary" />
 
                         <TextView
                             android:id="@+id/tvEmployeeRole"
@@ -68,15 +116,15 @@
                             android:layout_height="wrap_content"
                             android:text="Subshop Manager"
                             android:textSize="14sp"
-                            android:textColor="@color/white"
+                            android:textColor="@color/text_secondary"
                             android:alpha="0.9"
-                            android:layout_marginTop="4dp"/>
+                            android:layout_marginTop="4dp" />
 
                     </LinearLayout>
 
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Quick Stats -->
+                <!-- ── Today's Stats ─────────────────────────── -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -84,7 +132,7 @@
                     android:textSize="18sp"
                     android:textStyle="bold"
                     android:textColor="@color/text_primary"
-                    android:layout_marginBottom="12dp"/>
+                    android:layout_marginBottom="12dp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -92,9 +140,9 @@
                     android:orientation="horizontal"
                     android:layout_marginBottom="16dp">
 
-                    <!-- Sales Card -->
+                    <!-- Sales summary card -->
                     <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/cardSales"
+                        android:id="@+id/cardViewSales"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -121,36 +169,57 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Sales"
+                                android:text="Today's Sales"
                                 android:textSize="12sp"
-                                android:textColor="@color/text_secondary"/>
+                                android:textColor="@color/text_secondary" />
 
+                            <!-- count of sales today -->
                             <TextView
-                                android:id="@+id/tvSalesAmount"
+                                android:id="@+id/tvTodaySalesCount"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="0 sales"
+                                android:textSize="15sp"
+                                android:textStyle="bold"
+                                android:textColor="@color/green"
+                                android:layout_marginTop="4dp" />
+
+                            <!-- KES amount today -->
+                            <TextView
+                                android:id="@+id/tvTodaySalesAmount"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="KES 0.00"
                                 android:textSize="18sp"
                                 android:textStyle="bold"
                                 android:textColor="@color/green"
-                                android:layout_marginTop="4dp"/>
+                                android:layout_marginTop="2dp" />
 
                             <TextView
-                                android:id="@+id/tvTotalSales"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="0 sales"
+                                android:text="All-time total"
                                 android:textSize="11sp"
                                 android:textColor="@color/text_secondary"
-                                android:layout_marginTop="2dp"/>
+                                android:layout_marginTop="6dp" />
+
+                            <!-- All-time total amount -->
+                            <TextView
+                                android:id="@+id/tvTotalSalesAmount"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="KES 0.00"
+                                android:textSize="13sp"
+                                android:textColor="@color/text_secondary"
+                                android:layout_marginTop="2dp" />
 
                         </LinearLayout>
 
                     </com.google.android.material.card.MaterialCardView>
 
-                    <!-- Inventory Card -->
+                    <!-- Commission card -->
                     <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/cardInventory"
+                        android:id="@+id/cardCommission"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -170,34 +239,35 @@
                             <ImageView
                                 android:layout_width="40dp"
                                 android:layout_height="40dp"
-                                android:src="@drawable/ic_products"
+                                android:src="@drawable/ic_reports"
                                 android:layout_marginBottom="8dp"
                                 app:tint="@color/blue" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Inventory"
+                                android:text="Commission"
                                 android:textSize="12sp"
-                                android:textColor="@color/text_secondary"/>
+                                android:textColor="@color/text_secondary" />
 
                             <TextView
-                                android:id="@+id/tvInventoryCount"
+                                android:id="@+id/tvCommissionEarned"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="0"
+                                android:text="KES 0.00"
                                 android:textSize="18sp"
                                 android:textStyle="bold"
                                 android:textColor="@color/blue"
-                                android:layout_marginTop="4dp"/>
+                                android:layout_marginTop="4dp" />
 
                             <TextView
+                                android:id="@+id/tvCommissionNote"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="products"
+                                android:text="3% of sales"
                                 android:textSize="11sp"
                                 android:textColor="@color/text_secondary"
-                                android:layout_marginTop="2dp"/>
+                                android:layout_marginTop="4dp" />
 
                         </LinearLayout>
 
@@ -205,68 +275,7 @@
 
                 </LinearLayout>
 
-                <!-- Notifications Card -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardNotifications"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:cardCornerRadius="12dp"
-                    app:cardElevation="4dp"
-                    android:layout_marginBottom="16dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:foreground="?attr/selectableItemBackground">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:padding="16dp">
-
-                        <ImageView
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:src="@drawable/ic_notifications"
-                            android:layout_marginEnd="16dp"
-                            app:tint="@color/orange" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Notifications"
-                                android:textSize="16sp"
-                                android:textStyle="bold"
-                                android:textColor="@color/text_primary"/>
-
-                            <TextView
-                                android:id="@+id/tvNotificationsCount"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="0 new"
-                                android:textSize="14sp"
-                                android:textColor="@color/text_secondary"
-                                android:layout_marginTop="4dp"/>
-
-                        </LinearLayout>
-
-                        <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:src="@drawable/ic_email"
-                            android:layout_gravity="center"
-                            app:tint="@color/text_secondary" />
-
-                    </LinearLayout>
-
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Quick Actions -->
+                <!-- ── Quick Actions ─────────────────────────── -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -274,18 +283,21 @@
                     android:textSize="18sp"
                     android:textStyle="bold"
                     android:textColor="@color/text_primary"
-                    android:layout_marginBottom="12dp"/>
+                    android:layout_marginBottom="12dp" />
 
                 <LinearLayout
+                    android:id="@+id/quickActionsLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal">
 
+                    <!-- Record Sale -->
                     <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardRecordSale"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:layout_marginEnd="8dp"
+                        android:layout_marginEnd="6dp"
                         app:cardCornerRadius="12dp"
                         app:cardElevation="4dp"
                         android:clickable="true"
@@ -296,12 +308,12 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
-                            android:padding="16dp"
+                            android:padding="14dp"
                             android:gravity="center">
 
                             <ImageView
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
                                 android:src="@drawable/ic_sales"
                                 android:layout_marginBottom="8dp"
                                 app:tint="@color/primary" />
@@ -310,18 +322,21 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Record Sale"
-                                android:textSize="14sp"
-                                android:textColor="@color/text_primary"/>
+                                android:textSize="13sp"
+                                android:textColor="@color/text_primary" />
 
                         </LinearLayout>
 
                     </com.google.android.material.card.MaterialCardView>
 
+                    <!-- View Reports -->
                     <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardViewReports"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_marginEnd="6dp"
                         app:cardCornerRadius="12dp"
                         app:cardElevation="4dp"
                         android:clickable="true"
@@ -332,12 +347,12 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
-                            android:padding="16dp"
+                            android:padding="14dp"
                             android:gravity="center">
 
                             <ImageView
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
                                 android:src="@drawable/ic_reports"
                                 android:layout_marginBottom="8dp"
                                 app:tint="@color/primary" />
@@ -346,8 +361,46 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="View Reports"
-                                android:textSize="14sp"
-                                android:textColor="@color/text_primary"/>
+                                android:textSize="13sp"
+                                android:textColor="@color/text_primary" />
+
+                        </LinearLayout>
+
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Send Message to Owner -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardSendMessage"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="6dp"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="4dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="14dp"
+                            android:gravity="center">
+
+                            <ImageView
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:src="@drawable/ic_email"
+                                android:layout_marginBottom="8dp"
+                                app:tint="@color/primary" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Message Owner"
+                                android:textSize="13sp"
+                                android:textColor="@color/text_primary" />
 
                         </LinearLayout>
 
@@ -359,15 +412,19 @@
 
         </androidx.core.widget.NestedScrollView>
 
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
         <!-- Bottom Navigation -->
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/bottomNav"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
-            android:background="@color/white"
-            app:menu="@menu/bottom_navigation_menu"
-            app:labelVisibilityMode="labeled"/>
+            android:background="@color/card_background"
+            app:menu="@menu/subshop_bottom_navigation_menu"
+            app:labelVisibilityMode="labeled"
+            android:clickable="true"
+            android:focusable="true" />
 
         <!-- FAB for Chatbot -->
         <com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -376,10 +433,10 @@
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
             android:layout_margin="16dp"
-            android:layout_marginBottom="80dp"
+            android:layout_marginBottom="110dp"
             android:src="@drawable/ic_chatbot"
             app:tint="@color/white"
-            app:backgroundTint="@color/primary"/>
+            app:backgroundTint="@color/primary" />
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
@@ -390,6 +447,6 @@
         android:layout_height="match_parent"
         android:layout_gravity="start"
         app:headerLayout="@layout/nav_header"
-        app:menu="@menu/subshop_navigation_menu"/>
+        app:menu="@menu/subshop_navigation_menu" />
 
 </androidx.drawerlayout.widget.DrawerLayout>

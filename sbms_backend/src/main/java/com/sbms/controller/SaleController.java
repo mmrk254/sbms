@@ -7,7 +7,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/sales")
@@ -25,7 +27,12 @@ public class SaleController {
      * GET /api/sales/{businessId}
      */
     @GetMapping("/{businessId}")
-    public ResponseEntity<List<SaleDto>> getAllSales(@PathVariable Long businessId) {
+    public ResponseEntity<List<SaleDto>> getAllSales(
+            @PathVariable Long businessId,
+            @RequestParam(required = false) Long employeeId) {
+        if (employeeId != null) {
+            return ResponseEntity.ok(saleService.getAllSalesForEmployee(businessId, employeeId));
+        }
         return ResponseEntity.ok(saleService.getAllSalesForBusiness(businessId));
     }
 
@@ -34,35 +41,70 @@ public class SaleController {
      * GET /api/sales/{businessId}/today
      */
     @GetMapping("/{businessId}/today")
-    public ResponseEntity<List<SaleDto>> getTodaySales(@PathVariable Long businessId) {
+    public ResponseEntity<List<SaleDto>> getTodaySales(
+            @PathVariable Long businessId,
+            @RequestParam(required = false) Long employeeId) {
         long now = System.currentTimeMillis();
         long start = now - (now % (24L * 60 * 60 * 1000));
         long end = start + (24L * 60 * 60 * 1000);
+        if (employeeId != null) {
+            return ResponseEntity.ok(saleService.getSalesForEmployeeOnDay(businessId, employeeId, start, end));
+        }
         return ResponseEntity.ok(saleService.getSalesForBusinessOnDay(businessId, start, end));
     }
 
     /**
-     * Record a new sale
+     * Get total sales for a business
+     * GET /api/sales/{businessId}/total
+     */
+    @GetMapping("/{businessId}/total")
+    public ResponseEntity<Map<String, Double>> getTotalSales(@PathVariable Long businessId) {
+        List<SaleDto> sales = saleService.getAllSalesForBusiness(businessId);
+        double total = sales.stream()
+                .mapToDouble(SaleDto::getAmountPaidKes)
+                .sum();
+        Map<String, Double> response = new HashMap<>();
+        response.put("totalSales", total);
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Record a new sale - AUTOMATICALLY REDUCES STOCK
      * POST /api/sales
      * Body: SaleRequestDto with businessId, productId, customerName, quantity, amountPaidKes, category, receiptUriString
      */
     @PostMapping
-    public ResponseEntity<SaleDto> addSale(@RequestBody SaleRequestDto request) {
+    public ResponseEntity<?> addSale(@RequestBody SaleRequestDto request) {
         try {
+            // ✅ addSale method now handles stock reduction automatically
             SaleDto created = saleService.addSale(request);
             return ResponseEntity.status(HttpStatus.CREATED).body(created);
+        } catch (IllegalArgumentException e) {
+            // Handle insufficient stock or invalid data
+            Map<String, String> error = new HashMap<>();
+            error.put("error", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Error creating sale: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
         }
     }
 
     /**
-     * Delete a sale by ID
+     * Delete a sale by ID - AUTOMATICALLY RESTORES STOCK
      * DELETE /api/sales/{id}
      */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteSale(@PathVariable Long id) {
-        saleService.deleteSale(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<?> deleteSale(@PathVariable Long id) {
+        try {
+            // ✅ deleteSale method now handles stock restoration automatically
+            saleService.deleteSale(id);
+            return ResponseEntity.noContent().build();
+        } catch (Exception e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Error deleting sale: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        }
     }
 }

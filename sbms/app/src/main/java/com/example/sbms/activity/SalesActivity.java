@@ -1,6 +1,7 @@
 package com.example.sbms.activity;
 
 import android.Manifest;
+import android.app.DatePickerDialog;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -19,6 +20,7 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresPermission;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -28,23 +30,37 @@ import com.example.sbms.R;
 import com.example.sbms.api.ApiClient;
 import com.example.sbms.api.ApiService;
 import com.example.sbms.data.SalesRepository;
+import com.example.sbms.model.Product;
 import com.example.sbms.model.SaleRecord;
+import com.example.sbms.utils.PreferencesManager;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
 public class SalesActivity extends AppCompatActivity {
+    private static final int FILTER_ALL_TIME = 0;
+    private static final int FILTER_TODAY = 1;
+    private static final int FILTER_TIMELINE = 2;
+
     private RecyclerView recyclerView;
     private SalesAdapter adapter;
     private ProgressBar progressBar;
     private TextView tvEmpty;
+    private TextView tvTimelineHint;
     private long businessId;
-    private boolean showTodayOnly = false;
+    private long employeeId = -1L;
+    private boolean subshopMode = false;
+    private int selectedFilterMode = FILTER_ALL_TIME;
+    private long rangeStartMillis = -1L;
+    private long rangeEndMillis = -1L;
     private final List<SaleRecord> allSales = new ArrayList<>();
 
     @Override
@@ -55,13 +71,26 @@ public class SalesActivity extends AppCompatActivity {
         recyclerView = findViewById(R.id.rv_sales);
         progressBar = findViewById(R.id.progress_bar);
         tvEmpty = findViewById(R.id.tv_empty);
+        tvTimelineHint = findViewById(R.id.tv_timeline_hint);
+        setupToolbar();
 
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         adapter = new SalesAdapter(new ArrayList<>());
         recyclerView.setAdapter(adapter);
 
-        businessId = getSharedPreferences("user_prefs", MODE_PRIVATE)
-                .getLong("business_id", -1);
+        PreferencesManager prefsManager = new PreferencesManager(this);
+        businessId = getIntent().getLongExtra("business_id", -1L);
+        if (businessId == -1L) {
+            businessId = prefsManager.getBusinessId();
+        }
+        if (businessId == -1L) {
+            businessId = getSharedPreferences("user_prefs", MODE_PRIVATE).getLong("business_id", -1L);
+        }
+        subshopMode = getIntent().getBooleanExtra("subshop_mode", false) || prefsManager.isSubshopMode();
+        employeeId = getIntent().getLongExtra("employee_id", -1L);
+        if (employeeId == -1L && subshopMode) {
+            employeeId = prefsManager.getSubshopEmployeeId();
+        }
 
         if (businessId == -1) {
             Toast.makeText(this, "Business ID not found!", Toast.LENGTH_SHORT).show();
@@ -72,19 +101,48 @@ public class SalesActivity extends AppCompatActivity {
         loadSalesFromApi();
     }
 
+    private void setupToolbar() {
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        if (toolbar != null) {
+            setSupportActionBar(toolbar);
+            if (getSupportActionBar() != null) {
+                getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+                getSupportActionBar().setTitle(R.string.sales);
+            }
+        }
+    }
+
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_sales, menu);
+        updateFilterMenuState(menu);
         return true;
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
-        if (id == R.id.action_toggle_today) {
-            showTodayOnly = !showTodayOnly;
-            item.setTitle(showTodayOnly ? "Show All" : "Show Today");
+        if (id == android.R.id.home) {
+            onBackPressed();
+            return true;
+        } else if (id == R.id.action_filter_all_time) {
+            selectedFilterMode = FILTER_ALL_TIME;
+            rangeStartMillis = -1L;
+            rangeEndMillis = -1L;
+            item.setChecked(true);
             filterAndDisplaySales();
+            invalidateOptionsMenu();
+            Toast.makeText(this, "Showing all-time sales", Toast.LENGTH_SHORT).show();
+            return true;
+        } else if (id == R.id.action_filter_today) {
+            selectedFilterMode = FILTER_TODAY;
+            item.setChecked(true);
+            filterAndDisplaySales();
+            invalidateOptionsMenu();
+            Toast.makeText(this, "Showing today only", Toast.LENGTH_SHORT).show();
+            return true;
+        } else if (id == R.id.action_filter_timeline) {
+            pickDateTimeline();
             return true;
         } else if (id == R.id.action_refresh) {
             Toast.makeText(this, "Refreshing sales...", Toast.LENGTH_SHORT).show();
@@ -103,7 +161,12 @@ public class SalesActivity extends AppCompatActivity {
         tvEmpty.setVisibility(View.GONE);
 
         ApiService api = ApiClient.getRetrofitInstance().create(ApiService.class);
-        Call<List<SaleRecord>> call = api.getSalesForBusiness(businessId);
+        Call<List<SaleRecord>> call;
+        if (subshopMode && employeeId > 0) {
+            call = api.getSalesForEmployee(businessId, employeeId);
+        } else {
+            call = api.getSalesForBusiness(businessId);
+        }
 
         call.enqueue(new Callback<List<SaleRecord>>() {
             @Override
@@ -118,9 +181,20 @@ public class SalesActivity extends AppCompatActivity {
                         if (dto.getAmountPaidKes() == null) {
                             dto.setAmountPaidKes(0.0);
                         }
+                        if (dto.productName == null || dto.productName.trim().isEmpty()) {
+                            dto.productName = "Product";
+                        }
                         allSales.add(dto);
                     }
+                    Collections.sort(allSales, (a, b) -> {
+                        Long aTs = a.getTimestampMillis();
+                        Long bTs = b.getTimestampMillis();
+                        long left = bTs != null ? bTs : 0L;
+                        long right = aTs != null ? aTs : 0L;
+                        return Long.compare(left, right);
+                    });
 
+                    enrichMissingProductNames();
                     filterAndDisplaySales();
 
                     // 🔔 Notify for the latest sale if new
@@ -155,6 +229,48 @@ public class SalesActivity extends AppCompatActivity {
         });
     }
 
+    private void enrichMissingProductNames() {
+        boolean hasMissing = false;
+        for (SaleRecord sale : allSales) {
+            String name = sale.productName;
+            if (name == null || name.trim().isEmpty() || "Product".equalsIgnoreCase(name.trim())) {
+                hasMissing = true;
+                break;
+            }
+        }
+        if (!hasMissing) return;
+
+        ApiService api = ApiClient.getRetrofitInstance().create(ApiService.class);
+        api.getAllProducts(businessId).enqueue(new Callback<List<Product>>() {
+            @Override
+            public void onResponse(Call<List<Product>> call, Response<List<Product>> response) {
+                if (!response.isSuccessful() || response.body() == null) return;
+                Map<Long, String> namesById = new HashMap<>();
+                for (Product p : response.body()) {
+                    if (p.getId() != null && p.getName() != null && !p.getName().trim().isEmpty()) {
+                        namesById.put(p.getId(), p.getName().trim());
+                    }
+                }
+                boolean changed = false;
+                for (SaleRecord sale : allSales) {
+                    if (sale.getProductId() == null) continue;
+                    String current = sale.productName == null ? "" : sale.productName.trim();
+                    if (!current.isEmpty() && !"Product".equalsIgnoreCase(current)) continue;
+                    String resolved = namesById.get(sale.getProductId());
+                    if (resolved != null && !resolved.isEmpty()) {
+                        sale.productName = resolved;
+                        changed = true;
+                    }
+                }
+                if (changed) filterAndDisplaySales();
+            }
+
+            @Override
+            public void onFailure(Call<List<Product>> call, Throwable t) {
+            }
+        });
+    }
+
     // ✅ Load offline data
     private void loadSalesFromLocalDb() {
         List<SaleRecord> localSales = new SalesRepository(this).getSalesForBusiness(businessId);
@@ -172,8 +288,7 @@ public class SalesActivity extends AppCompatActivity {
     // ✅ Filter sales by date
     private void filterAndDisplaySales() {
         List<SaleRecord> filtered = new ArrayList<>();
-
-        if (showTodayOnly) {
+        if (selectedFilterMode == FILTER_TODAY) {
             Calendar c = Calendar.getInstance();
             c.set(Calendar.HOUR_OF_DAY, 0);
             c.set(Calendar.MINUTE, 0);
@@ -183,17 +298,95 @@ public class SalesActivity extends AppCompatActivity {
             long end = start + 24L * 60 * 60 * 1000;
 
             for (SaleRecord s : allSales) {
-                if (s.getTimestampMillis() >= start && s.getTimestampMillis() < end) {
+                Long ts = s.getTimestampMillis();
+                if (ts != null && ts >= start && ts < end) {
                     filtered.add(s);
                 }
             }
+            if (tvTimelineHint != null) {
+                tvTimelineHint.setText("Showing today's sales.");
+            }
+        } else if (selectedFilterMode == FILTER_TIMELINE && rangeStartMillis >= 0L && rangeEndMillis >= rangeStartMillis) {
+            for (SaleRecord s : allSales) {
+                Long ts = s.getTimestampMillis();
+                if (ts != null && ts >= rangeStartMillis && ts <= rangeEndMillis) {
+                    filtered.add(s);
+                }
+            }
+            if (tvTimelineHint != null) {
+                java.text.SimpleDateFormat fmt = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault());
+                tvTimelineHint.setText("Showing sales from " + fmt.format(new java.util.Date(rangeStartMillis))
+                        + " to " + fmt.format(new java.util.Date(rangeEndMillis)) + ".");
+            }
         } else {
             filtered.addAll(allSales);
+            if (tvTimelineHint != null) {
+                tvTimelineHint.setText("Showing all-time sales.");
+            }
         }
 
         adapter.update(filtered);
         tvEmpty.setVisibility(filtered.isEmpty() ? View.VISIBLE : View.GONE);
         if (filtered.isEmpty()) tvEmpty.setText("No sales to show.");
+    }
+
+    private void pickDateTimeline() {
+        Calendar startCal = Calendar.getInstance();
+        DatePickerDialog startPicker = new DatePickerDialog(
+                this,
+                (view, year, month, dayOfMonth) -> {
+                    Calendar s = Calendar.getInstance();
+                    s.set(year, month, dayOfMonth, 0, 0, 0);
+                    s.set(Calendar.MILLISECOND, 0);
+                    long selectedStart = s.getTimeInMillis();
+                    pickTimelineEndDate(selectedStart);
+                },
+                startCal.get(Calendar.YEAR),
+                startCal.get(Calendar.MONTH),
+                startCal.get(Calendar.DAY_OF_MONTH)
+        );
+        startPicker.setTitle("Select timeline start date");
+        startPicker.show();
+    }
+
+    private void pickTimelineEndDate(long selectedStart) {
+        Calendar endCal = Calendar.getInstance();
+        DatePickerDialog endPicker = new DatePickerDialog(
+                this,
+                (view, year, month, dayOfMonth) -> {
+                    Calendar e = Calendar.getInstance();
+                    e.set(year, month, dayOfMonth, 23, 59, 59);
+                    e.set(Calendar.MILLISECOND, 999);
+                    long selectedEnd = e.getTimeInMillis();
+
+                    if (selectedEnd < selectedStart) {
+                        Toast.makeText(this, "End date cannot be before start date", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    selectedFilterMode = FILTER_TIMELINE;
+                    rangeStartMillis = selectedStart;
+                    rangeEndMillis = selectedEnd;
+                    filterAndDisplaySales();
+                    invalidateOptionsMenu();
+                    Toast.makeText(this, "Showing selected timeline", Toast.LENGTH_SHORT).show();
+                },
+                endCal.get(Calendar.YEAR),
+                endCal.get(Calendar.MONTH),
+                endCal.get(Calendar.DAY_OF_MONTH)
+        );
+        endPicker.setTitle("Select timeline end date");
+        endPicker.getDatePicker().setMinDate(selectedStart);
+        endPicker.show();
+    }
+
+    private void updateFilterMenuState(Menu menu) {
+        MenuItem allItem = menu.findItem(R.id.action_filter_all_time);
+        MenuItem todayItem = menu.findItem(R.id.action_filter_today);
+        MenuItem timelineItem = menu.findItem(R.id.action_filter_timeline);
+        if (allItem != null) allItem.setChecked(selectedFilterMode == FILTER_ALL_TIME);
+        if (todayItem != null) todayItem.setChecked(selectedFilterMode == FILTER_TODAY);
+        if (timelineItem != null) timelineItem.setChecked(selectedFilterMode == FILTER_TIMELINE);
     }
 
     // ✅ Notification for new sale
@@ -280,7 +473,9 @@ public class SalesActivity extends AppCompatActivity {
             }
 
             void bind(SaleRecord s) {
-                tvTitle.setText(s.getQuantity() + " x " + s.productName + "  •  KES " + s.getAmountPaidKes());
+                int qty = s.getQuantity() == null ? 1 : s.getQuantity();
+                String product = (s.productName == null || s.productName.trim().isEmpty()) ? "Product" : s.productName;
+                tvTitle.setText(qty + " x " + product + "  •  KES " + s.getAmountPaidKes());
                 tvSubtitle.setText("Customer: " + s.getCustomerName() + "  •  Category: " + s.getCategory());
                 tvTime.setText(DateFormat.format("yyyy-MM-dd HH:mm", s.getTimestampMillis()));
             }

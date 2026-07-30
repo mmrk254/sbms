@@ -1,14 +1,15 @@
 package com.example.sbms.activity;
 
 import android.content.Context;
-import android.content.Intent;
 import android.os.Bundle;
-import android.view.MenuItem;
+import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
@@ -16,15 +17,14 @@ import com.example.sbms.R;
 import com.example.sbms.api.ApiClient;
 import com.example.sbms.api.ApiService;
 import com.example.sbms.model.Employee;
+import com.example.sbms.model.SubshopAccountRegisterRequest;
 import com.example.sbms.utils.LanguageHelper;
 import com.example.sbms.utils.PreferencesManager;
 import com.example.sbms.utils.ThemeHelper;
-import com.google.android.material.button.MaterialButton;
-import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -32,24 +32,20 @@ import retrofit2.Response;
 
 public class SubshopRegisterActivity extends AppCompatActivity {
 
-    private Toolbar toolbar;
-    private TextInputLayout tilEmployee;
     private AutoCompleteTextView actvEmployee;
-    private TextInputEditText etPassword, etConfirmPassword;
-    private MaterialButton btnRegister;
+    private EditText etShopLocation, etPassword, etConfirmPassword;
+    private Button btnRegister;
+    private ProgressBar progressBar;
 
     private PreferencesManager prefsManager;
     private ApiService apiService;
-    private long businessId = -1L;
-    private List<Employee> employees;
-    private Employee selectedEmployee;
+    private Long businessId;
+    private List<Employee> employeeList = new ArrayList<>();
 
     @Override
     protected void attachBaseContext(Context newBase) {
         PreferencesManager prefs = new PreferencesManager(newBase);
-        String language = prefs.getLanguage();
-        Context context = LanguageHelper.setLocale(newBase, language);
-        super.attachBaseContext(context);
+        super.attachBaseContext(LanguageHelper.setLocale(newBase, prefs.getLanguage()));
     }
 
     @Override
@@ -59,110 +55,165 @@ public class SubshopRegisterActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_subshop_register);
 
-        apiService = ApiClient.getRetrofitInstance().create(ApiService.class);
-        businessId = getIntent().getLongExtra("business_id", prefsManager.getBusinessId());
-
-        initViews();
-        setupToolbar();
-        loadEmployees();
-        setupButtons();
-    }
-
-    private void initViews() {
-        toolbar = findViewById(R.id.toolbar);
-        tilEmployee = findViewById(R.id.tilEmployee);
-        actvEmployee = findViewById(R.id.actvEmployee);
-        etPassword = findViewById(R.id.etPassword);
-        etConfirmPassword = findViewById(R.id.etConfirmPassword);
-        btnRegister = findViewById(R.id.btnRegister);
-    }
-
-    private void setupToolbar() {
-        setSupportActionBar(toolbar);
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setTitle("Create Subshop Account");
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        businessId = getIntent().getLongExtra("business_id", -1L);
+        if (businessId == -1L) {
+            businessId = prefsManager.getBusinessId();
         }
+
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        if (toolbar != null) {
+            setSupportActionBar(toolbar);
+            if (getSupportActionBar() != null) {
+                getSupportActionBar().setTitle("Register Subshop Account");
+                getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            }
+        }
+
+        actvEmployee       = findViewById(R.id.actvEmployee);
+        etShopLocation     = findViewById(R.id.etShopLocation);
+        etPassword         = findViewById(R.id.etPassword);
+        etConfirmPassword  = findViewById(R.id.etConfirmPassword);
+        btnRegister        = findViewById(R.id.btnRegister);
+        progressBar        = findViewById(R.id.progressBar);
+
+        apiService = ApiClient.getRetrofitInstance().create(ApiService.class);
+
+        loadEmployees();
+
+        btnRegister.setOnClickListener(v -> register());
     }
 
     private void loadEmployees() {
+        if (businessId == -1L) {
+            Toast.makeText(this, "Business ID not found", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        setLoading(true);
         apiService.getAllEmployees(businessId).enqueue(new Callback<List<Employee>>() {
             @Override
             public void onResponse(Call<List<Employee>> call, Response<List<Employee>> response) {
+                setLoading(false);
                 if (response.isSuccessful() && response.body() != null) {
-                    employees = response.body();
-                    setupEmployeeDropdown();
+                    employeeList = response.body();
+                    List<String> names = new ArrayList<>();
+                    for (Employee emp : employeeList) {
+                        names.add(emp.getFullName() + " (" + emp.getEmail() + ")");
+                    }
+                    ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                            SubshopRegisterActivity.this,
+                            android.R.layout.simple_dropdown_item_1line,
+                            names);
+                    actvEmployee.setAdapter(adapter);
+                } else {
+                    Toast.makeText(SubshopRegisterActivity.this,
+                            "Failed to load employees", Toast.LENGTH_SHORT).show();
                 }
             }
 
             @Override
             public void onFailure(Call<List<Employee>> call, Throwable t) {
-                Toast.makeText(SubshopRegisterActivity.this, "Failed to load employees", Toast.LENGTH_SHORT).show();
+                setLoading(false);
+                Toast.makeText(SubshopRegisterActivity.this,
+                        getString(R.string.error_network), Toast.LENGTH_SHORT).show();
             }
         });
     }
 
-    private void setupEmployeeDropdown() {
-        List<String> employeeNames = new ArrayList<>();
-        for (Employee emp : employees) {
-            employeeNames.add(emp.getFullName() + " (" + emp.getEmail() + ")");
+    private void register() {
+        String selectedText = actvEmployee.getText().toString().trim();
+        String shopLocation = etShopLocation.getText().toString().trim();
+        String password     = etPassword.getText().toString().trim();
+        String confirm      = etConfirmPassword.getText().toString().trim();
+
+        if (selectedText.isEmpty()) {
+            actvEmployee.setError("Please select an employee");
+            return;
+        }
+        if (password.length() < 6) {
+            etPassword.setError("Minimum 6 characters");
+            return;
+        }
+        if (!password.equals(confirm)) {
+            etConfirmPassword.setError("Passwords do not match");
+            return;
+        }
+        if (shopLocation.isEmpty()) {
+            etShopLocation.setError("Shop location is required");
+            return;
         }
 
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_dropdown_item_1line, employeeNames);
-        actvEmployee.setAdapter(adapter);
+        // Find the employee matching the selection
+        Employee selected = null;
+        for (Employee emp : employeeList) {
+            String label = emp.getFullName() + " (" + emp.getEmail() + ")";
+            if (label.equals(selectedText)) {
+                selected = emp;
+                break;
+            }
+        }
 
-        actvEmployee.setOnItemClickListener((parent, view, position, id) -> {
-            selectedEmployee = employees.get(position);
+        if (selected == null) {
+            actvEmployee.setError("Select an employee from the list");
+            return;
+        }
+
+        // Cache locally for offline fallback
+        String email = selected.getEmail().toLowerCase();
+        prefsManager.setSubshopPassword(email, password);
+        prefsManager.setSubshopEmployeeId(selected.getId());
+        prefsManager.setSubshopEmployeeName(selected.getFullName());
+        prefsManager.setSubshopEmployeeEmail(email);
+        prefsManager.setBusinessId(businessId);
+
+        // Persist account on backend (so it survives reinstall / app clear)
+        setLoading(true);
+        final String employeeFullName = selected.getFullName();
+        SubshopAccountRegisterRequest req = new SubshopAccountRegisterRequest();
+        req.setBusinessId(businessId);
+        req.setEmployeeId(selected.getId());
+        req.setEmail(email);
+        req.setPassword(password);
+        req.setShopLocation(shopLocation);
+
+        apiService.registerSubshopAccount(req).enqueue(new Callback<Map<String, Object>>() {
+            @Override
+            public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
+                setLoading(false);
+                if (response.isSuccessful()) {
+                    Toast.makeText(SubshopRegisterActivity.this,
+                            "Subshop account saved for " + employeeFullName,
+                            Toast.LENGTH_LONG).show();
+                    finish();
+                } else {
+                    String error = "Subshop account created locally, but backend saving failed";
+                    if (response.errorBody() != null) {
+                        error += ". Please try again.";
+                    }
+                    Toast.makeText(SubshopRegisterActivity.this, error, Toast.LENGTH_LONG).show();
+                    finish();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Map<String, Object>> call, Throwable t) {
+                setLoading(false);
+                Toast.makeText(SubshopRegisterActivity.this,
+                        "Saved locally. Connect to internet to sync account.",
+                        Toast.LENGTH_LONG).show();
+                finish();
+            }
         });
     }
 
-    private void setupButtons() {
-        btnRegister.setOnClickListener(v -> registerSubshop());
-    }
-
-    private void registerSubshop() {
-        if (selectedEmployee == null) {
-            Toast.makeText(this, "Please select an employee", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        String password = etPassword.getText().toString().trim();
-        String confirmPassword = etConfirmPassword.getText().toString().trim();
-
-        if (password.isEmpty()) {
-            etPassword.setError("Password is required");
-            etPassword.requestFocus();
-            return;
-        }
-
-        if (password.length() < 6) {
-            etPassword.setError("Password must be at least 6 characters");
-            etPassword.requestFocus();
-            return;
-        }
-
-        if (!password.equals(confirmPassword)) {
-            etConfirmPassword.setError("Passwords do not match");
-            etConfirmPassword.requestFocus();
-            return;
-        }
-
-        // Save subshop credentials
-        prefsManager.setSubshopPassword(selectedEmployee.getEmail(), password);
-
-        Toast.makeText(this, "Subshop account created successfully!", Toast.LENGTH_SHORT).show();
-
-        // Navigate back to login
-        finish();
+    private void setLoading(boolean loading) {
+        if (progressBar != null) progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
+        if (btnRegister != null) btnRegister.setEnabled(!loading);
     }
 
     @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            onBackPressed();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
+    public boolean onSupportNavigateUp() {
+        onBackPressed();
+        return true;
     }
 }

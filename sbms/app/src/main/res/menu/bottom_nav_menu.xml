@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_bottom_home"
+        android:icon="@drawable/ic_home"
+        android:title="Home" />
+
+    <item
+        android:id="@+id/nav_bottom_sales"
+        android:icon="@drawable/ic_business"
+        android:title="Sales" />
+
+    <item
+        android:id="@+id/nav_bottom_inventory"
+        android:icon="@drawable/ic_category"
+        android:title="Inventory" />
+
+    <item
+        android:id="@+id/nav_bottom_reports"
+        android:icon="@drawable/ic_analytics"
+        android:title="Reports" />
+</menu>

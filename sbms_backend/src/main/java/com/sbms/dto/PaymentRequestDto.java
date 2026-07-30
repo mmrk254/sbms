@@ -18,4 +18,8 @@ public class PaymentRequestDto {
     @NotBlank(message = "Payment method is required")
     @Pattern(regexp = "Cash|Mpesa", message = "Payment method must be either 'Cash' or 'Mpesa'")
     private String paymentMethod;
+
+    private String referenceNumber;
+
+    private Long saleId;
 }

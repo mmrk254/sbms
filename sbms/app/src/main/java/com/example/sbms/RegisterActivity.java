@@ -16,6 +16,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.sbms.utils.PreferencesManager;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -33,9 +34,9 @@ public class RegisterActivity extends AppCompatActivity {
             etLocation, etPassword, etConfirmPassword;
     private AutoCompleteTextView actvCategory;
     private CheckBox cbTerms;
-    private Button btnRegister;
+    private Button btnRegister, btnGoogleRegisterComingSoon;
     private ProgressBar progressBar;
-    private TextView tvSignIn, tvBackToMain;
+    private TextView tvSignIn, tvBackToMain, tvTermsLink, tvPrivacyLink;
 
     private String[] businessCategories = {
             "Retail & E-commerce", "Food & Beverage", "Technology & Software",
@@ -73,9 +74,19 @@ public class RegisterActivity extends AppCompatActivity {
         actvCategory = findViewById(R.id.actvCategory);
         cbTerms = findViewById(R.id.cbTerms);
         btnRegister = findViewById(R.id.btnRegister);
+        btnGoogleRegisterComingSoon = findViewById(R.id.btnGoogleRegisterComingSoon);
         progressBar = findViewById(R.id.progressBar);
         tvSignIn = findViewById(R.id.tvLoginLink);
         tvBackToMain = findViewById(R.id.tvBackToMain);
+        tvTermsLink = findViewById(R.id.tvTermsLink);
+        tvPrivacyLink = findViewById(R.id.tvPrivacyLink);
+
+        // Underline the sign in link
+        tvSignIn.setPaintFlags(tvSignIn.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
+
+        // Underline terms and privacy links
+        tvTermsLink.setPaintFlags(tvTermsLink.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
+        tvPrivacyLink.setPaintFlags(tvPrivacyLink.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
 
         // Setup category dropdown
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
@@ -91,10 +102,22 @@ public class RegisterActivity extends AppCompatActivity {
         apiService = retrofit.create(ApiService.class);
 
         btnRegister.setOnClickListener(v -> handleRegistration());
+        if (btnGoogleRegisterComingSoon != null) {
+            btnGoogleRegisterComingSoon.setOnClickListener(v ->
+                    Toast.makeText(RegisterActivity.this, "Google registration option coming soon", Toast.LENGTH_SHORT).show());
+        }
 
         // Navigation listeners
         tvSignIn.setOnClickListener(v -> {
             startActivity(new Intent(RegisterActivity.this, LoginActivity.class));
+        });
+
+        tvTermsLink.setOnClickListener(v -> {
+            startActivity(new Intent(RegisterActivity.this, TermsActivity.class));
+        });
+
+        tvPrivacyLink.setOnClickListener(v -> {
+            startActivity(new Intent(RegisterActivity.this, PrivacyPolicyActivity.class));
         });
 
         tvBackToMain.setOnClickListener(v -> {
@@ -150,6 +173,8 @@ public class RegisterActivity extends AppCompatActivity {
 
                 if (response.isSuccessful() && response.body() != null) {
                     Business registeredBusiness = response.body();
+                    PreferencesManager preferencesManager = new PreferencesManager(RegisterActivity.this);
+                    preferencesManager.clearSubshopSession();
 
                     // Store user data in SharedPreferences
                     SharedPreferences prefs = getSharedPreferences("user_prefs", MODE_PRIVATE);

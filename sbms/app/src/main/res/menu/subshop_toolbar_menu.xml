@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_refresh_subshop"
+        android:title="@string/refresh"
+        android:icon="@drawable/ic_refresh"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_clear_notifications_subshop"
+        android:title="@string/clear_notifications"
+        android:icon="@drawable/ic_notifications"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_logout_subshop"
+        android:title="Logout"
+        android:icon="@drawable/ic_logout"
+        app:showAsAction="ifRoom" />
+</menu>
+

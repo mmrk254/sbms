@@ -2,6 +2,7 @@
 <resources>
     <color name="primary_blue">#667eea</color>
     <color name="primary_purple">#764ba2</color>
+    <color name="primary_purple_dark">#5E3A82</color>
     <color name="light_gray">#F8F9FA</color>
     <color name="dark_gray">#333333</color>
     <color name="medium_gray">#666666</color>
