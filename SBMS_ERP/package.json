@@ -1,0 +1,11 @@
+{
+  "name": "sbms-erp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SBMS ERP web shell with POS and backend proxy",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
+
