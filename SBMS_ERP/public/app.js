@@ -191,6 +191,60 @@ async function performLogin(loginForm) {
   render();
 }
 
+async function performGoogleLogin(credential) {
+  const response = await fetchJson('/api/auth/google', {
+    method: 'POST',
+    body: JSON.stringify({ idToken: credential })
+  });
+  saveSession(toSession(response));
+  state.notice = 'Signed in with Google.';
+  await loadData();
+  render();
+}
+
+function mountGoogleButton() {
+  const mount = document.getElementById('googleSignInButton');
+  const unavailable = document.getElementById('googleSignInUnavailable');
+  if (!mount) return;
+  const clientId = state.config?.googleClientId;
+  if (!clientId) {
+    mount.hidden = true;
+    if (unavailable) unavailable.hidden = false;
+    return;
+  }
+  if (!window.google?.accounts?.id) {
+    mount.hidden = true;
+    if (unavailable) unavailable.hidden = true;
+    return;
+  }
+  if (unavailable) unavailable.hidden = true;
+  window.google.accounts.id.initialize({
+    client_id: clientId,
+    callback: result => {
+      if (!result?.credential) return;
+      safeAction(() => performGoogleLogin(result.credential)).then(error => {
+        if (error) {
+          state.notice = 'Google sign-in could not verify this business account.';
+          render();
+        }
+      });
+    },
+    auto_select: false,
+    cancel_on_tap_outside: true
+  });
+  mount.hidden = false;
+  window.google.accounts.id.renderButton(mount, {
+    type: 'standard',
+    theme: 'outline',
+    size: 'large',
+    shape: 'rectangular',
+    text: 'continue_with',
+    width: Math.min(360, Math.floor(mount.clientWidth || 360))
+  });
+}
+
+window.addEventListener('sbms-gsi-ready', mountGoogleButton);
+
 async function performSubshopLogin(subshopForm) {
   state.notice = 'Signing in to subshop...';
   render();
@@ -1348,6 +1402,8 @@ function bindAuth() {
       }
     });
   }
+
+  mountGoogleButton();
 }
 
 async function safeAction(action) {
@@ -1414,6 +1470,9 @@ function renderAuthOverride() {
               <input class="input" name="password" type="password" placeholder="Password" required />
               <button id="loginSubmit" class="btn btn-primary" type="button">${icon('user')} Sign in</button>
             </form>
+            <div class="auth-divider"><span>OR</span></div>
+            <div id="googleSignInButton" class="google-signin-button" aria-label="Continue with Google" hidden></div>
+            <p id="googleSignInUnavailable" class="google-unavailable" hidden>Google sign-in is not configured yet.</p>
           </div>
 
           <div data-auth-panel="subshop" style="margin-top:18px; display:${activeTab === 'subshop' ? 'block' : 'none'};">

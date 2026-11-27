@@ -652,6 +652,20 @@ html, body {
 .assurance-mark svg { width: 17px; height: 17px; }
 .auth-assurance strong { font-size: 13px; }
 .auth-assurance p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 16px;
+  color: #89968f;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.auth-divider::before, .auth-divider::after { height: 1px; flex: 1; background: #e4eae6; content: ""; }
+.google-signin-button { display: flex; justify-content: center; min-height: 42px; }
+.google-signin-button iframe { max-width: 100%; }
+.google-unavailable { margin: 10px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
 
 .gradient-a, .gradient-b, .gradient-c, .gradient-d { background: #e5f1eb; color: #176b5c; }
 .bubble.user { background: #176b5c; }

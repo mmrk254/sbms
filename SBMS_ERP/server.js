@@ -15,6 +15,7 @@ const backendBase = normalizeBaseUrl(
 const chatbotBase = normalizeBaseUrl(
   process.env.SBMS_CHATBOT_URL || `${backendBase}/api/chatbot`
 );
+const googleClientId = String(process.env.SBMS_GOOGLE_CLIENT_ID || '').trim();
 
 const mimeTypes = {
   '.css': 'text/css; charset=utf-8',
@@ -200,7 +201,8 @@ function handleRequest(req, res) {
       200,
       JSON.stringify({
         backendBase,
-        chatbotBase
+        chatbotBase,
+        googleClientId
       }),
       { 'Content-Type': 'application/json; charset=utf-8' }
     );
