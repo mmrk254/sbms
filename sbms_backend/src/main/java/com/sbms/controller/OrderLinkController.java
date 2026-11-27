@@ -50,7 +50,7 @@ public class OrderLinkController {
                 + "const businessId='" + bId + "'; const productId='" + pId + "'; let selectedProduct=null; let lastTracked=[];"
                 + "function esc(s){return (s||'').toString().replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));}"
                 + "async function loadProduct(){ if(!businessId||!productId){document.getElementById('productArea').innerHTML='Missing product link parameters.'; return;}"
-                + "const r=await fetch('/api/products/'+productId+'/business/'+businessId); if(!r.ok){document.getElementById('productArea').innerHTML='Product not found.';return;} const p=await r.json(); selectedProduct=p;"
+                + "const r=await fetch('/api/public/products/'+productId+'/business/'+businessId); if(!r.ok){document.getElementById('productArea').innerHTML='Product not found.';return;} const p=await r.json(); selectedProduct=p;"
                 + "document.getElementById('productArea').innerHTML=`<h3>${esc(p.name||'Product')}</h3><p class='muted'>KSh ${p.price||0} | Stock: ${p.stock||0}</p>${p.imagePath?`<img src='${p.imagePath}'/>`:''}`; }"
                 + "async function placeOrder(){ const msg=document.getElementById('placeMsg'); msg.className='muted';"
                 + "const delivery=document.getElementById('delivery').value; const address=document.getElementById('address').value.trim();"
@@ -74,8 +74,7 @@ public class OrderLinkController {
                 + "if(!arr.length){box.textContent='No orders found for this phone.';return;} box.innerHTML=arr.map(o=>`<div class='card' style='margin:8px 0'><div><span class='chip'>#${o.id}</span><span class='chip'>${esc(o.orderStatus||'')}</span><span class='chip'>Payment: ${esc(o.paymentStatus||'')}</span></div><div class='muted'>Delivery: ${esc(o.deliveryType||'')} ${o.deliveryAddress?(' | '+esc(o.deliveryAddress)):''}</div><div class='muted'>Reference: ${esc(o.referenceNumber||'-')}</div>${o.orderStatus==='COMPLETED'&&!o.customerConfirmedReceived?`<button onclick='confirmReceived(${o.id})'>Confirm Delivered / Picked Up</button>`:''}</div>`).join(''); }"
                 + "async function confirmReceived(id){ await fetch('/api/orders/'+id+'/customer/confirm-received',{method:'PUT'}); track(); }"
                 + "async function loadReviews(){ const box=document.getElementById('reviewsBox'); box.textContent='Loading...';"
-                + "const r=await fetch('/api/orders/business/'+encodeURIComponent(businessId)); if(!r.ok){box.textContent='Could not load reviews';return;} const arr=await r.json();"
-                + "const reviews=(arr||[]).filter(o=>o.feedbackText&&o.items&&o.items.some(it=>String(it.productId)===String(productId)));"
+                + "const r=await fetch('/api/public/business/'+encodeURIComponent(businessId)+'/reviews?productId='+encodeURIComponent(productId)); if(!r.ok){box.textContent='Could not load reviews';return;} const reviews=await r.json();"
                 + "if(!reviews.length){box.textContent='No reviews yet for this product.';return;}"
                 + "box.innerHTML=reviews.map(o=>`<div style='margin:8px 0;padding:8px;background:#f8fafc;border-radius:8px'><b>${esc(o.customerName||'Customer')}</b><div>${esc(o.feedbackText||'')}</div></div>`).join(''); }"
                 + "function browseMore(){ location.href='/shop?businessId='+encodeURIComponent(businessId); }"
@@ -96,7 +95,7 @@ public class OrderLinkController {
                 + "<title>SBMS Product Catalog</title>"
                 + "<style>body{font-family:Arial,sans-serif;background:#f5f7ff;margin:0;padding:14px;} .wrap{max-width:900px;margin:0 auto;} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;} .card{background:#fff;border-radius:12px;padding:12px;box-shadow:0 8px 18px rgba(0,0,0,.06);} img{width:100%;height:140px;object-fit:cover;border-radius:8px;} a.btn{display:inline-block;margin-top:8px;padding:8px 10px;background:#2563eb;color:#fff;text-decoration:none;border-radius:8px;font-size:13px;}</style>"
                 + "</head><body><div class='wrap'><h2>Browse Products</h2><div id='grid' class='grid'></div></div>"
-                + "<script>const businessId='" + bId + "'; async function load(){const r=await fetch('/api/products/business/'+encodeURIComponent(businessId)); if(!r.ok){document.getElementById('grid').innerHTML='Failed to load products';return;} const arr=await r.json();"
+                + "<script>const businessId='" + bId + "'; async function load(){const r=await fetch('/api/public/business/'+encodeURIComponent(businessId)+'/products'); if(!r.ok){document.getElementById('grid').innerHTML='Failed to load products';return;} const arr=await r.json();"
                 + "document.getElementById('grid').innerHTML=(arr||[]).map(p=>`<div class='card'>${p.imagePath?`<img src='${p.imagePath}'/>`:''}<h4>${(p.name||'Product')}</h4><div>KSh ${p.price||0}</div><div>Stock: ${p.stock||0}</div><a class='btn' href='/order?businessId=${businessId}&productId=${p.id}'>Order this product</a></div>`).join('');}"
                 + "load();</script></body></html>";
         return ResponseEntity.ok(html);

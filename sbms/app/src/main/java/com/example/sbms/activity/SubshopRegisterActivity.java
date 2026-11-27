@@ -160,7 +160,7 @@ public class SubshopRegisterActivity extends AppCompatActivity {
 
         // Cache locally for offline fallback
         String email = selected.getEmail().toLowerCase();
-        prefsManager.setSubshopPassword(email, password);
+
         prefsManager.setSubshopEmployeeId(selected.getId());
         prefsManager.setSubshopEmployeeName(selected.getFullName());
         prefsManager.setSubshopEmployeeEmail(email);

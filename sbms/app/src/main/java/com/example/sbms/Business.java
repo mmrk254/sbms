@@ -28,6 +28,9 @@ public class Business {
     @SerializedName("passwordHash")
     private String passwordHash;
 
+    @SerializedName("accessToken")
+    private String accessToken;
+
     // Empty constructor
     public Business() {}
 
@@ -55,4 +58,6 @@ public class Business {
 
     public String getPasswordHash() { return passwordHash; }
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+    public String getAccessToken() { return accessToken; }
+    public void setAccessToken(String accessToken) { this.accessToken = accessToken; }
 }

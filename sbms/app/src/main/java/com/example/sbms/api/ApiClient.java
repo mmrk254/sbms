@@ -1,35 +1,61 @@
 package com.example.sbms.api;
 
-import android.os.Build;
+import com.example.sbms.BuildConfig;
+import com.example.sbms.utils.SecureTokenStore;
+
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
-public class ApiClient {
-    private static Retrofit retrofit = null;
+public final class ApiClient {
+    private static Retrofit retrofit;
+    private static Retrofit authRetrofit;
 
-    // Dynamically get base URL depending on emulator or real device
+    private ApiClient() {}
+
     private static String getBaseUrl() {
-        boolean isEmulator = Build.FINGERPRINT.contains("generic")
-                || Build.MODEL.contains("Emulator")
-                || Build.MODEL.contains("Android SDK built for x86");
-
-        if (isEmulator) {
-            // Emulator connects to host PC using special alias
-            return "http://10.0.2.2:8080/";
-        } else {
-            // Real device connects directly to PC's local IP
-            return "https://regrettable-wynter-stenographical.ngrok-free.dev/";
+        String url = BuildConfig.API_BASE_URL;
+        if (url == null || url.isBlank() || !url.endsWith("/")) {
+            throw new IllegalStateException("Configure SBMS_API_BASE_URL with a trailing slash before building the app");
         }
+        return url;
     }
 
+    private static OkHttpClient createHttpClient() {
+        return new OkHttpClient.Builder()
+                .addInterceptor(chain -> {
+                    Request original = chain.request();
+                    String token = SecureTokenStore.getToken("subshop");
+                    if (token == null || token.isBlank()) token = SecureTokenStore.getToken("owner");
+                    Request.Builder request = original.newBuilder();
+                    if (token != null && !token.isBlank()) {
+                        request.header("Authorization", "Bearer " + token);
+                    }
+                    return chain.proceed(request.build());
+                })
+                .build();
+    }
 
-    public static Retrofit getRetrofitInstance() {
+    public static synchronized Retrofit getRetrofitInstance() {
         if (retrofit == null) {
             retrofit = new Retrofit.Builder()
                     .baseUrl(getBaseUrl())
+                    .client(createHttpClient())
                     .addConverterFactory(GsonConverterFactory.create())
                     .build();
         }
         return retrofit;
+    }
+
+    public static synchronized Retrofit getAuthRetrofitInstance() {
+        if (authRetrofit == null) {
+            authRetrofit = new Retrofit.Builder()
+                    .baseUrl(getBaseUrl() + "api/auth/")
+                    .client(createHttpClient())
+                    .addConverterFactory(GsonConverterFactory.create())
+                    .build();
+        }
+        return authRetrofit;
     }
 }

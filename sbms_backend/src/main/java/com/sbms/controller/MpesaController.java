@@ -1,9 +1,12 @@
 package com.sbms.controller;
 
 import com.sbms.service.MpesaService;
+import com.sbms.service.CustomerOrderService;
 import com.sbms.dto.mpesa.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -16,8 +19,13 @@ public class MpesaController {
     @Autowired
     private MpesaService mpesaService;
 
+    @Autowired
+    private CustomerOrderService customerOrderService;
+
     @PostMapping("/stk-push")
-    public ResponseEntity<StkPushInitResponse> initiateStkPush(@RequestBody StkPushRequest request) {
+    public ResponseEntity<StkPushInitResponse> initiateStkPush(
+            @RequestBody StkPushRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
         try {
             // Validate request
             if (request.getBusinessId() == null) {
@@ -32,6 +40,27 @@ public class MpesaController {
                 errorResponse.setStatus("Failed");
                 errorResponse.setErrorMessage("Amount must be greater than 0");
                 return ResponseEntity.badRequest().body(errorResponse);
+            }
+
+            if (jwt == null) {
+                if (request.getOrderId() == null) {
+                    return ResponseEntity.status(401).body(errorResponse("A valid order is required"));
+                }
+                var order = customerOrderService.findOrderById(request.getOrderId()).orElse(null);
+                if (order == null || !order.getBusinessId().equals(request.getBusinessId())
+                        || !"Mpesa".equalsIgnoreCase(order.getPaymentMethod())
+                        || !"PENDING".equalsIgnoreCase(order.getPaymentStatus())
+                        || (int) Math.ceil(order.getTotalAmountKes().doubleValue()) != (int) Math.ceil(request.getAmount())) {
+                    return ResponseEntity.badRequest().body(errorResponse("Payment details do not match the order"));
+                }
+            } else {
+                Long tokenBusinessId = claimAsLong(jwt, "businessId");
+                Long actorId = claimAsLong(jwt, "actorId");
+                if (tokenBusinessId == null || !tokenBusinessId.equals(request.getBusinessId())
+                        || ("SUBSHOP".equals(jwt.getClaimAsString("role"))
+                        && (actorId == null || !actorId.equals(request.getEmployeeId())))) {
+                    return ResponseEntity.status(403).body(errorResponse("Payment is outside this session"));
+                }
             }
 
             if (request.getPhone() == null || !request.getPhone().matches("^254\\d{9}$")) {
@@ -63,9 +92,22 @@ public class MpesaController {
         }
     }
 
+    private Long claimAsLong(Jwt jwt, String claim) {
+        Object value = jwt.getClaims().get(claim);
+        return value instanceof Number ? ((Number) value).longValue() : null;
+    }
+
+    private StkPushInitResponse errorResponse(String message) {
+        StkPushInitResponse response = new StkPushInitResponse();
+        response.setStatus("Failed");
+        response.setErrorMessage(message);
+        return response;
+    }
+
     @GetMapping("/stk-status")
     public ResponseEntity<StkPushStatusResponse> getStkStatus(
-            @RequestParam String checkoutRequestId) {
+            @RequestParam String checkoutRequestId,
+            @AuthenticationPrincipal Jwt jwt) {
         try {
             if (checkoutRequestId == null || checkoutRequestId.trim().isEmpty()) {
                 StkPushStatusResponse errorResponse = new StkPushStatusResponse();
@@ -74,7 +116,14 @@ public class MpesaController {
                 return ResponseEntity.badRequest().body(errorResponse);
             }
 
-            System.out.println("Querying STK status for: " + checkoutRequestId);
+            if (jwt != null) {
+                Long tokenBusinessId = claimAsLong(jwt, "businessId");
+                if (tokenBusinessId == null || !mpesaService.checkoutBelongsToBusiness(checkoutRequestId, tokenBusinessId)) {
+                    return ResponseEntity.status(403).build();
+                }
+            } else if (!mpesaService.isOrderCheckout(checkoutRequestId)) {
+                return ResponseEntity.status(403).build();
+            }
 
             StkPushStatusResponse response = mpesaService.queryStkStatus(checkoutRequestId);
             return ResponseEntity.ok(response);

@@ -126,8 +126,8 @@ public class SubshopLoginActivity extends AppCompatActivity {
                 if (response.isSuccessful() && response.body() != null) {
                     SubshopAccountLoginResponse body = response.body();
 
-                    if (body.getEmployeeId() == null) {
-                        loginWithStoredData(email, password);
+                    if (body.getEmployeeId() == null || body.getAccessToken() == null || body.getAccessToken().isBlank()) {
+                        Toast.makeText(SubshopLoginActivity.this, "The server returned an incomplete sign-in response.", Toast.LENGTH_LONG).show();
                         return;
                     }
 
@@ -138,12 +138,12 @@ public class SubshopLoginActivity extends AppCompatActivity {
                         return;
                     }
 
-                    // Save session + cache for offline fallback.
+                    // Store the short-lived access token in Android Keystore-backed storage.
                     prefsManager.setSubshopMode(true);
                     prefsManager.setSubshopEmployeeId(body.getEmployeeId());
                     prefsManager.setSubshopEmployeeName(body.getEmployeeName());
                     prefsManager.setSubshopEmployeeEmail(body.getEmployeeEmail());
-                    prefsManager.setSubshopPassword(email, password);
+                    prefsManager.setSubshopAccessToken(body.getAccessToken());
                     if (body.getBusinessId() != null && body.getBusinessId() > 0) {
                         businessId = body.getBusinessId();
                     } else if (businessId == null || businessId <= 0) {
@@ -179,73 +179,10 @@ public class SubshopLoginActivity extends AppCompatActivity {
             @Override
             public void onFailure(Call<SubshopAccountLoginResponse> call, Throwable t) {
                 setLoading(false);
-                // Network offline — allow login with stored credentials
-                loginWithStoredData(email, password);
+                Toast.makeText(SubshopLoginActivity.this, "Could not reach SBMS. Check your connection and try again.", Toast.LENGTH_LONG).show();
             }
         });
     }
-
-    /**
-     * Login using only data stored locally when server is unreachable.
-     */
-    private void loginWithStoredData(String email, String password) {
-        long storedEmployeeId   = prefsManager.getSubshopEmployeeId();
-        String storedName       = prefsManager.getSubshopEmployeeName();
-        String storedEmail      = prefsManager.getSubshopEmployeeEmail();
-        String storedPassword   = prefsManager.getSubshopPassword(email);
-
-        if (storedPassword == null || storedPassword.isEmpty()) {
-            Toast.makeText(this,
-                    "No subshop account found for this email. Please register first.",
-                    Toast.LENGTH_LONG).show();
-            return;
-        }
-
-        if (!storedPassword.equals(password)) {
-            etPassword.setError("Incorrect password");
-            return;
-        }
-
-        // If this email matches the last saved subshop employee, use that
-        if (email.equalsIgnoreCase(storedEmail) && storedEmployeeId != -1L) {
-            prefsManager.setSubshopMode(true);
-
-            Employee emp = new Employee();
-            emp.setId(storedEmployeeId);
-            emp.setFullName(storedName);
-            emp.setEmail(storedEmail);
-
-            // Best-effort sync: if the account was created earlier as "local-only",
-            // register it on the backend now so the next restart still works.
-            if (businessId != null && businessId != -1L) {
-                SubshopAccountRegisterRequest req = new SubshopAccountRegisterRequest();
-                req.setBusinessId(businessId);
-                req.setEmployeeId(storedEmployeeId);
-                req.setEmail(storedEmail);
-                req.setPassword(password);
-
-                apiService.registerSubshopAccount(req).enqueue(new Callback<Map<String, Object>>() {
-                    @Override
-                    public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
-                        // ignore (already registered or backend unreachable)
-                    }
-
-                    @Override
-                    public void onFailure(Call<Map<String, Object>> call, Throwable t) {
-                        // ignore
-                    }
-                });
-            }
-
-            navigateToDashboard(emp);
-        } else {
-            // No cached data for this employee — cannot log in offline
-            Toast.makeText(this,
-                    "Cannot verify account. Connect to the internet and try again.",
-                    Toast.LENGTH_LONG).show();
-        }
-    }
-
     private void navigateToDashboard(Employee employee) {
         Intent intent = new Intent(this, SubshopDashboardActivity.class);
         intent.putExtra("employee_id",   employee.getId());

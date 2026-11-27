@@ -12,10 +12,10 @@ public class PreferencesManager {
     private static final String KEY_OWNER_NAME = "owner_name";
     private static final String KEY_BUSINESS_CATEGORY = "business_category";
     private static final String KEY_SUBSHOP_MODE = "subshop_mode";
+    private static final String KEY_SUBSHOP_PASSWORD_PREFIX = "subshop_pwd_";
     private static final String KEY_SUBSHOP_EMPLOYEE_ID = "subshop_employee_id";
     private static final String KEY_SUBSHOP_EMPLOYEE_NAME = "subshop_employee_name";
     private static final String KEY_SUBSHOP_EMPLOYEE_EMAIL = "subshop_employee_email";
-    private static final String KEY_SUBSHOP_PASSWORD_PREFIX = "subshop_pwd_";
     private static final String KEY_LOGO_URI = "logo_uri";
     private static final String KEY_LOGO_COLOR_START = "logo_color_start";
     private static final String KEY_LOGO_COLOR_END = "logo_color_end";
@@ -129,6 +129,14 @@ public class PreferencesManager {
         return preferences.getBoolean(KEY_SUBSHOP_MODE, false);
     }
 
+    public void setSubshopAccessToken(String token) {
+        SecureTokenStore.setToken("subshop", token);
+    }
+
+    public String getSubshopAccessToken() {
+        return SecureTokenStore.getToken("subshop");
+    }
+
     public void setSubshopEmployeeId(Long employeeId) {
         editor.putLong(KEY_SUBSHOP_EMPLOYEE_ID, employeeId);
         editor.apply();
@@ -156,14 +164,7 @@ public class PreferencesManager {
         return preferences.getString(KEY_SUBSHOP_EMPLOYEE_EMAIL, "");
     }
 
-    public void setSubshopPassword(String email, String password) {
-        editor.putString(KEY_SUBSHOP_PASSWORD_PREFIX + email, password);
-        editor.apply();
-    }
 
-    public String getSubshopPassword(String email) {
-        return preferences.getString(KEY_SUBSHOP_PASSWORD_PREFIX + email, "");
-    }
 
     // ── Notification Count ────────────────────────────────────────
 
@@ -183,6 +184,10 @@ public class PreferencesManager {
 
     public void clearSubshopSession() {
         editor.putBoolean(KEY_SUBSHOP_MODE, false);
+        SecureTokenStore.clearToken("subshop");
+        for (String key : preferences.getAll().keySet()) {
+            if (key.startsWith(KEY_SUBSHOP_PASSWORD_PREFIX)) editor.remove(key);
+        }
         editor.putLong(KEY_SUBSHOP_EMPLOYEE_ID, -1L);
         editor.putString(KEY_SUBSHOP_EMPLOYEE_NAME, "");
         editor.putString(KEY_SUBSHOP_EMPLOYEE_EMAIL, "");
@@ -194,5 +199,7 @@ public class PreferencesManager {
     public void clearAll() {
         editor.clear();
         editor.apply();
+        SecureTokenStore.clearToken("owner");
+        SecureTokenStore.clearToken("subshop");
     }
 }

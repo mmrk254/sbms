@@ -15,8 +15,18 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 
 import com.example.sbms.utils.PreferencesManager;
+import com.example.sbms.api.ApiClient;
+import com.example.sbms.utils.SecureTokenStore;
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.tasks.Task;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -93,18 +103,41 @@ public class RegisterActivity extends AppCompatActivity {
                 android.R.layout.simple_dropdown_item_1line, businessCategories);
         actvCategory.setAdapter(adapter);
 
-        // Setup Retrofit
-        String baseUrl = getBaseUrl();
-        Retrofit retrofit = new Retrofit.Builder()
-                .baseUrl(baseUrl)
-                .addConverterFactory(GsonConverterFactory.create())
-                .build();
-        apiService = retrofit.create(ApiService.class);
+        apiService = ApiClient.getAuthRetrofitInstance().create(ApiService.class);
+
+        String googleClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID;
+        GoogleSignInClient googleSignInClient = null;
+        if (googleClientId != null && !googleClientId.isBlank()) {
+            GoogleSignInOptions googleOptions = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                    .requestEmail()
+                    .requestIdToken(googleClientId)
+                    .build();
+            googleSignInClient = GoogleSignIn.getClient(this, googleOptions);
+        }
+        GoogleSignInClient finalGoogleSignInClient = googleSignInClient;
+        ActivityResultLauncher<Intent> googleRegisterLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(), result -> {
+                    if (result.getResultCode() != RESULT_OK || result.getData() == null) return;
+                    try {
+                        Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(result.getData());
+                        GoogleSignInAccount account = task.getResult(ApiException.class);
+                        if (account.getEmail() != null) etEmail.setText(account.getEmail());
+                        if (account.getDisplayName() != null) etOwnerName.setText(account.getDisplayName());
+                        Toast.makeText(this, "Owner details filled. Complete the business details and create a password.", Toast.LENGTH_LONG).show();
+                    } catch (ApiException ex) {
+                        Toast.makeText(this, "Google sign-in was cancelled or could not be completed.", Toast.LENGTH_LONG).show();
+                    }
+                });
 
         btnRegister.setOnClickListener(v -> handleRegistration());
         if (btnGoogleRegisterComingSoon != null) {
-            btnGoogleRegisterComingSoon.setOnClickListener(v ->
-                    Toast.makeText(RegisterActivity.this, "Google registration option coming soon", Toast.LENGTH_SHORT).show());
+            btnGoogleRegisterComingSoon.setOnClickListener(v -> {
+                if (finalGoogleSignInClient == null) {
+                    Toast.makeText(this, "Google sign-in needs the SBMS OAuth client ID to be configured.", Toast.LENGTH_LONG).show();
+                } else {
+                    googleRegisterLauncher.launch(finalGoogleSignInClient.getSignInIntent());
+                }
+            });
         }
 
         // Navigation listeners
@@ -124,17 +157,6 @@ public class RegisterActivity extends AppCompatActivity {
             startActivity(new Intent(RegisterActivity.this, MainActivity.class));
             finish();
         });
-    }
-
-    private String getBaseUrl() {
-        // Detect emulator or real device
-        boolean isEmulator = android.os.Build.FINGERPRINT.contains("generic")
-                || android.os.Build.MODEL.contains("Emulator")
-                || android.os.Build.MODEL.contains("Android SDK built for x86");
-
-        // Base URL should end with / for Retrofit to append endpoints correctly
-        if (isEmulator) return "http://10.0.2.2:8080/api/auth/";
-        else return "https://regrettable-wynter-stenographical.ngrok-free.dev/api/auth/";
     }
 
     private void handleRegistration() {
@@ -186,6 +208,7 @@ public class RegisterActivity extends AppCompatActivity {
                     editor.putString("phone", registeredBusiness.getPhone());
                     editor.putString("business_category", registeredBusiness.getBusinessCategory());
                     editor.putString("location", registeredBusiness.getLocation());
+                    SecureTokenStore.setToken("owner", registeredBusiness.getAccessToken());
                     editor.putBoolean("is_logged_in", true);
                     editor.apply();
 

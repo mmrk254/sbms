@@ -359,7 +359,7 @@
                     android:layout_height="50dp"
                     android:layout_marginBottom="12dp"
                     android:backgroundTint="#FFFFFF"
-                    android:text="Register with Google (Coming Soon)"
+                    android:text="Use Google to fill owner details"
                     android:textAllCaps="false"
                     android:textColor="#374151"
                     android:drawableStart="@drawable/ic_google"

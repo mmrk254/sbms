@@ -15,6 +15,7 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
      */
     List<Sale> findByBusinessIdOrderByTimestampMillisDesc(Long businessId);
     List<Sale> findByBusinessIdAndEmployeeIdOrderByTimestampMillisDesc(Long businessId, Long employeeId);
+    Optional<Sale> findByIdAndBusinessId(Long id, Long businessId);
     List<Sale> findByBusinessIdAndEmployeeIdAndTimestampMillisBetween(Long businessId, Long employeeId, Long start, Long end);
 
     /**

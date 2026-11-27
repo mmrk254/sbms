@@ -263,7 +263,7 @@ public class ProductDetailActivity extends AppCompatActivity {
         if (currentProduct == null) return;
 
         String deepLink = "sbms://order?businessId=" + businessId + "&productId=" + productId;
-        String webLink = "https://regrettable-wynter-stenographical.ngrok-free.dev/order?businessId=" + businessId + "&productId=" + productId;
+        String webLink = com.example.sbms.BuildConfig.API_BASE_URL + "order?businessId=" + businessId + "&productId=" + productId;
 
         String shareText = "Open this product to place an order in SBMS app:\n"
                 + webLink + "\n"

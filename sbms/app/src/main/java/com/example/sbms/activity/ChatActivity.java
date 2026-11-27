@@ -124,13 +124,23 @@ public class ChatActivity extends AppCompatActivity {
         btnImage.setOnClickListener(v -> pickImage.launch("image/*"));
         btnAudio.setOnClickListener(v -> onVoiceButtonPressed());
 
+        int rootPaddingLeft = chatRoot.getPaddingLeft();
+        int rootPaddingTop = chatRoot.getPaddingTop();
+        int rootPaddingRight = chatRoot.getPaddingRight();
+        int rootPaddingBottom = chatRoot.getPaddingBottom();
+        int composerPaddingBottom = messageComposer.getPaddingBottom();
         ViewCompat.setOnApplyWindowInsetsListener(chatRoot, (v, insets) -> {
             int imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+            androidx.core.graphics.Insets safe = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            int navBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
+            chatRoot.setPadding(rootPaddingLeft + safe.left, rootPaddingTop + safe.top,
+                    rootPaddingRight + safe.right, rootPaddingBottom);
             messageComposer.setPadding(
                     messageComposer.getPaddingLeft(),
                     messageComposer.getPaddingTop(),
                     messageComposer.getPaddingRight(),
-                    Math.max(8, imeBottom)
+                    composerPaddingBottom + Math.max(8, Math.max(imeBottom, navBottom))
             );
             return insets;
         });
@@ -413,10 +423,8 @@ public class ChatActivity extends AppCompatActivity {
 
     private String toAbsoluteUrl(String url) {
         if (url.startsWith("http://") || url.startsWith("https://")) return url;
-        boolean isEmulator = Build.FINGERPRINT.contains("generic")
-                || Build.MODEL.contains("Emulator")
-                || Build.MODEL.contains("Android SDK built for x86");
-        String base = isEmulator ? "http://10.0.2.2:8080" : "https://regrettable-wynter-stenographical.ngrok-free.dev";
+        String base = com.example.sbms.BuildConfig.API_BASE_URL;
+        if (base.endsWith("/")) base = base.substring(0, base.length() - 1);
         return base + (url.startsWith("/") ? url : "/" + url);
     }
 }

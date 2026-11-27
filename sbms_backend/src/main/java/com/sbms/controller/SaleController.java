@@ -5,6 +5,8 @@ import com.sbms.dto.SaleRequestDto;
 import com.sbms.service.SaleService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -74,7 +76,14 @@ public class SaleController {
      * Body: SaleRequestDto with businessId, productId, customerName, quantity, amountPaidKes, category, receiptUriString
      */
     @PostMapping
-    public ResponseEntity<?> addSale(@RequestBody SaleRequestDto request) {
+    public ResponseEntity<?> addSale(@RequestBody SaleRequestDto request, @AuthenticationPrincipal Jwt jwt) {
+        Long businessId = claimAsLong(jwt, "businessId");
+        Long actorId = claimAsLong(jwt, "actorId");
+        String role = jwt.getClaimAsString("role");
+        if (businessId == null || !businessId.equals(request.getBusinessId())
+                || ("SUBSHOP".equals(role) && (actorId == null || !actorId.equals(request.getEmployeeId())))) {
+            return ResponseEntity.status(403).body(Map.of("error", "Sale is outside this session"));
+        }
         try {
             // ✅ addSale method now handles stock reduction automatically
             SaleDto created = saleService.addSale(request);
@@ -89,6 +98,11 @@ public class SaleController {
             error.put("error", "Error creating sale: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
         }
+    }
+
+    private Long claimAsLong(Jwt jwt, String claim) {
+        Object value = jwt.getClaims().get(claim);
+        return value instanceof Number ? ((Number) value).longValue() : null;
     }
 
     /**

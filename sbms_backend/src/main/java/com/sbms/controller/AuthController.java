@@ -1,10 +1,14 @@
 package com.sbms.controller;
 
 import com.sbms.dto.BusinessStatsDto;
+import com.sbms.dto.GoogleLoginRequest;
 import com.sbms.model.Business;
 import com.sbms.service.BusinessService;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.sbms.service.JwtTokenService;
+import com.sbms.service.GoogleSignInService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,21 +19,45 @@ import java.util.Map;
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    @Autowired
-    private BusinessService businessService;
+    private final BusinessService businessService;
+    private final JwtTokenService jwtTokenService;
+    private final GoogleSignInService googleSignInService;
+
+    public AuthController(BusinessService businessService, JwtTokenService jwtTokenService,
+                          GoogleSignInService googleSignInService) {
+        this.businessService = businessService;
+        this.jwtTokenService = jwtTokenService;
+        this.googleSignInService = googleSignInService;
+    }
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody Business business) {
-        return ResponseEntity.ok(businessService.register(business));
+        Business registered = businessService.register(business);
+        registered.setAccessToken(jwtTokenService.issueBusinessToken(registered.getId()));
+        return ResponseEntity.status(201).body(registered);
     }
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestParam String email, @RequestParam String password) {
         try {
             Business business = businessService.login(email, password);
+            business.setAccessToken(jwtTokenService.issueBusinessToken(business.getId()));
             return ResponseEntity.ok(business);
         } catch (Exception e) {
-            return ResponseEntity.status(401).body("Login failed: " + e.getMessage());
+            return ResponseEntity.status(401).body(Map.of("message", "Invalid email or password"));
+        }
+    }
+
+    @PostMapping("/google")
+    public ResponseEntity<?> googleLogin(@RequestBody GoogleLoginRequest request) {
+        try {
+            Business business = googleSignInService.login(request.getIdToken());
+            business.setAccessToken(jwtTokenService.issueBusinessToken(business.getId()));
+            return ResponseEntity.ok(business);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(503).body(Map.of("message", "Google sign-in is not configured"));
+        } catch (Exception e) {
+            return ResponseEntity.status(401).body(Map.of("message", "Google sign-in failed"));
         }
     }
 
@@ -120,7 +148,11 @@ public class AuthController {
     }
 
     @PostMapping("/business/{id}/change-password")
-    public ResponseEntity<?> changePassword(@PathVariable Long id, @RequestBody Map<String, String> request) {
+    public ResponseEntity<?> changePassword(@PathVariable Long id, @RequestBody Map<String, String> request,
+                                            @AuthenticationPrincipal Jwt jwt) {
+        if (!id.equals(claimAsLong(jwt, "businessId")) || !"OWNER".equals(jwt.getClaimAsString("role"))) {
+            return ResponseEntity.status(403).body(Map.of("message", "This account is outside the current session"));
+        }
         String current = request.get("currentPassword");
         String next = request.get("newPassword");
         if (current == null || current.isBlank() || next == null || next.isBlank()) {
@@ -139,5 +171,21 @@ public class AuthController {
     @GetMapping("/health")
     public ResponseEntity<String> health() {
         return ResponseEntity.ok("ok");
+    }
+
+    @GetMapping("/session")
+    public ResponseEntity<?> session(@AuthenticationPrincipal Jwt jwt) {
+        Long businessId = claimAsLong(jwt, "businessId");
+        if (businessId == null || !"OWNER".equals(jwt.getClaimAsString("role"))) {
+            return ResponseEntity.status(403).body(Map.of("message", "An owner session is required"));
+        }
+        return businessService.getBusinessById(businessId)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.status(401).build());
+    }
+
+    private Long claimAsLong(Jwt jwt, String claim) {
+        Object value = jwt.getClaims().get(claim);
+        return value instanceof Number ? ((Number) value).longValue() : null;
     }
 }

@@ -5,6 +5,7 @@ import com.sbms.dto.SubshopAccountLoginResponseDto;
 import com.sbms.dto.SubshopAccountRegisterRequestDto;
 import com.sbms.dto.SubshopAccountViewDto;
 import com.sbms.service.SubshopAccountService;
+import com.sbms.service.JwtTokenService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,9 +19,11 @@ import java.util.List;
 public class SubshopAccountController {
 
     private final SubshopAccountService service;
+    private final JwtTokenService jwtTokenService;
 
-    public SubshopAccountController(SubshopAccountService service) {
+    public SubshopAccountController(SubshopAccountService service, JwtTokenService jwtTokenService) {
         this.service = service;
+        this.jwtTokenService = jwtTokenService;
     }
 
     @PostMapping("/register")
@@ -39,9 +42,10 @@ public class SubshopAccountController {
     public ResponseEntity<?> login(@RequestBody SubshopAccountLoginRequestDto request) {
         try {
             SubshopAccountLoginResponseDto response = service.login(request);
+            response.setAccessToken(jwtTokenService.issueSubshopToken(response.getBusinessId(), response.getEmployeeId()));
             return ResponseEntity.ok(response);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", e.getMessage()));
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid email or password"));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", e.getMessage()));
         }

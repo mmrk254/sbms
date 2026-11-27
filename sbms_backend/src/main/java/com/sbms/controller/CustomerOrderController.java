@@ -6,6 +6,8 @@ import com.sbms.dto.CustomerOrderShippingStatusRequestDto;
 import com.sbms.entity.CustomerOrder;
 import com.sbms.service.CustomerOrderService;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 
 import java.util.List;
 import java.util.Map;
@@ -33,18 +35,22 @@ public class CustomerOrderController {
     }
 
     @PutMapping("/{orderId}/admin/confirm")
-    public CustomerOrder adminConfirm(@PathVariable Long orderId) {
+    public CustomerOrder adminConfirm(@PathVariable Long orderId, @AuthenticationPrincipal Jwt jwt) {
+        requireOwnerOrder(orderId, jwt);
         return orderService.adminConfirm(orderId);
     }
 
     @PutMapping("/{orderId}/admin/shipping-status")
     public CustomerOrder setShippingStatus(@PathVariable Long orderId,
-                                            @RequestBody CustomerOrderShippingStatusRequestDto request) {
+                                            @RequestBody CustomerOrderShippingStatusRequestDto request,
+                                            @AuthenticationPrincipal Jwt jwt) {
+        requireOwnerOrder(orderId, jwt);
         return orderService.adminSetShippingStatus(orderId, request);
     }
 
     @PutMapping("/{orderId}/admin/complete")
-    public CustomerOrder adminComplete(@PathVariable Long orderId) {
+    public CustomerOrder adminComplete(@PathVariable Long orderId, @AuthenticationPrincipal Jwt jwt) {
+        requireOwnerOrder(orderId, jwt);
         return orderService.adminComplete(orderId);
     }
 
@@ -68,6 +74,15 @@ public class CustomerOrderController {
     public CustomerOrder submitFeedback(@PathVariable Long orderId,
                                         @RequestBody Map<String, String> request) {
         return orderService.saveFeedback(orderId, request.get("feedbackText"));
+    }
+
+    private void requireOwnerOrder(Long orderId, Jwt jwt) {
+        Object businessClaim = jwt.getClaims().get("businessId");
+        Long businessId = businessClaim instanceof Number ? ((Number) businessClaim).longValue() : null;
+        if (!"OWNER".equals(jwt.getClaimAsString("role"))
+                || orderService.findOrderById(orderId).map(order -> !order.getBusinessId().equals(businessId)).orElse(true)) {
+            throw new org.springframework.security.access.AccessDeniedException("Order is outside this owner session");
+        }
     }
 }
 

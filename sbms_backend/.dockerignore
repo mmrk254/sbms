@@ -1,0 +1,10 @@
+.gradle
+.idea
+bin
+build
+uploads
+local.properties
+.env
+.env.*
+!.env.example
+*.log

@@ -12,3 +12,5 @@
 **/release/
 uploads/
 *.log
+.env
+**/.env

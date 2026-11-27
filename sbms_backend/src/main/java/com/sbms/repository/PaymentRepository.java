@@ -13,6 +13,8 @@ import java.util.Optional;
 @Repository
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
+    Optional<Payment> findByIdAndBusinessId(Long id, Long businessId);
+
     List<Payment> findByBusinessIdOrderByPaymentDateDesc(Long businessId);
 
     @Query("SELECT p FROM Payment p WHERE p.businessId = :businessId AND " +

@@ -211,6 +211,10 @@ public class CustomerOrderService {
         return orderRepository.findByBusinessIdOrderByCreatedAtDesc(businessId);
     }
 
+    public Optional<CustomerOrder> findOrderById(Long orderId) {
+        return orderRepository.findById(orderId);
+    }
+
     public List<CustomerOrder> trackOrders(Long businessId, String customerPhone) {
         if (businessId == null) throw new IllegalArgumentException("businessId is required");
         if (customerPhone == null || customerPhone.isBlank()) {

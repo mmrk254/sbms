@@ -13,6 +13,8 @@ import java.util.List;
 @Repository
 public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 
+    java.util.Optional<Expense> findByIdAndBusinessId(Long id, Long businessId);
+
     List<Expense> findByBusinessIdOrderByExpenseDateDesc(Long businessId);
 
     List<Expense> findByBusinessIdAndCategoryOrderByExpenseDateDesc(Long businessId, String category);

@@ -6,6 +6,8 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -67,12 +69,20 @@ public class MessageController {
     }
 
     @PostMapping
-    public ResponseEntity<?> sendMessage(@RequestBody SubshopMessage request) {
+    public ResponseEntity<?> sendMessage(@RequestBody SubshopMessage request, @AuthenticationPrincipal Jwt jwt) {
+        Long businessId = claimAsLong(jwt, "businessId");
+        Long actorId = claimAsLong(jwt, "actorId");
+        String role = jwt.getClaimAsString("role");
         if (request.getBusinessId() == null || request.getEmployeeId() == null
                 || request.getSenderName() == null || request.getMessageText() == null
                 || request.getMessageText().trim().isEmpty()) {
             return ResponseEntity.badRequest().body(Map.of("error", "businessId, employeeId, senderName and messageText are required"));
         }
+        if (businessId == null || !businessId.equals(request.getBusinessId())
+                || ("SUBSHOP".equals(role) && (actorId == null || !actorId.equals(request.getEmployeeId())))) {
+            return ResponseEntity.status(403).body(Map.of("error", "Message is outside this session"));
+        }
+        request.setSenderRole(role);
         request.setId(null);
         normalizeAndSetReadFlags(request);
         SubshopMessage saved = messageRepository.save(request);
@@ -87,8 +97,16 @@ public class MessageController {
             @RequestParam(required = false) String senderRole,
             @RequestParam(required = false) String messageType,
             @RequestParam(required = false) String messageText,
-            @RequestParam MultipartFile file
+            @RequestParam MultipartFile file,
+            @AuthenticationPrincipal Jwt jwt
     ) {
+        Long tokenBusinessId = claimAsLong(jwt, "businessId");
+        Long actorId = claimAsLong(jwt, "actorId");
+        String role = jwt.getClaimAsString("role");
+        if (tokenBusinessId == null || !tokenBusinessId.equals(businessId)
+                || ("SUBSHOP".equals(role) && (actorId == null || !actorId.equals(employeeId)))) {
+            return ResponseEntity.status(403).body(Map.of("error", "Message is outside this session"));
+        }
         if (file == null || file.isEmpty()) {
             return ResponseEntity.badRequest().body(Map.of("error", "file is required"));
         }
@@ -106,7 +124,7 @@ public class MessageController {
             message.setBusinessId(businessId);
             message.setEmployeeId(employeeId);
             message.setSenderName(senderName);
-            message.setSenderRole(senderRole);
+            message.setSenderRole(role);
             message.setMessageType(messageType);
             message.setMessageText(messageText == null ? "" : messageText.trim());
             message.setMediaUrl("/api/messages/media/" + filename);
@@ -120,6 +138,8 @@ public class MessageController {
 
     @GetMapping("/media/{filename:.+}")
     public ResponseEntity<Resource> getMedia(@PathVariable String filename) {
+        String normalized = java.nio.file.Paths.get(filename).getFileName().toString();
+        if (!normalized.equals(filename)) return ResponseEntity.badRequest().build();
         try {
             Path file = MEDIA_DIR.resolve(filename).normalize();
             Resource resource = new UrlResource(file.toUri());
@@ -128,6 +148,8 @@ public class MessageController {
             if (contentType == null) contentType = "application/octet-stream";
             return ResponseEntity.ok()
                     .header(HttpHeaders.CONTENT_TYPE, contentType)
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + normalized.replace("\"", "") + "\"")
+                    .header("X-Content-Type-Options", "nosniff")
                     .body(resource);
         } catch (MalformedURLException e) {
             return ResponseEntity.badRequest().build();
@@ -159,7 +181,15 @@ public class MessageController {
 
     @PutMapping("/business/{businessId}/employee/{employeeId}/read-all")
     public ResponseEntity<Map<String, String>> markEmployeeReadAll(@PathVariable Long businessId,
-                                                                   @PathVariable Long employeeId) {
+                                                                   @PathVariable Long employeeId,
+                                                                   @AuthenticationPrincipal Jwt jwt) {
+        Long tokenBusinessId = claimAsLong(jwt, "businessId");
+        Long actorId = claimAsLong(jwt, "actorId");
+        String role = jwt.getClaimAsString("role");
+        if (!businessId.equals(tokenBusinessId)
+                || ("SUBSHOP".equals(role) && !employeeId.equals(actorId))) {
+            return ResponseEntity.status(403).body(Map.of("status", "forbidden"));
+        }
         List<SubshopMessage> messages = messageRepository.findByBusinessIdAndEmployeeIdOrderByCreatedAtDesc(businessId, employeeId);
         for (SubshopMessage m : messages) {
             if (!m.isReadByEmployee() && "OWNER".equalsIgnoreCase(m.getSenderRole())) {
@@ -190,5 +220,10 @@ public class MessageController {
             message.setReadByOwner(false);
             message.setReadByEmployee(true);
         }
+    }
+
+    private Long claimAsLong(Jwt jwt, String claim) {
+        Object value = jwt.getClaims().get(claim);
+        return value instanceof Number ? ((Number) value).longValue() : null;
     }
 }

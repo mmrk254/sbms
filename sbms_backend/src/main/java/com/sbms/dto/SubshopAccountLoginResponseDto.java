@@ -11,5 +11,6 @@ public class SubshopAccountLoginResponseDto {
     private String employeeName;
     private String employeeEmail;
     private String employeeStatus;
+    private String accessToken;
 }
 

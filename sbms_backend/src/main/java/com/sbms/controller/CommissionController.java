@@ -9,6 +9,8 @@ import com.sbms.repository.ExpenseRepository;
 import com.sbms.repository.SaleRepository;
 import com.sbms.repository.SubshopMessageRepository;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -87,11 +89,19 @@ public class CommissionController {
     }
 
     @PostMapping("/withdrawals")
-    public ResponseEntity<?> requestWithdrawal(@RequestBody CommissionWithdrawal request) {
+    public ResponseEntity<?> requestWithdrawal(@RequestBody CommissionWithdrawal request,
+                                               @AuthenticationPrincipal Jwt jwt) {
+        Long businessId = claimAsLong(jwt, "businessId");
+        Long actorId = claimAsLong(jwt, "actorId");
+        String role = jwt.getClaimAsString("role");
         if (request.getBusinessId() == null || request.getEmployeeId() == null
                 || request.getAmount() == null || request.getAmount() <= 0
                 || request.getYearValue() == null || request.getMonthValue() == null) {
             return ResponseEntity.badRequest().body(Map.of("error", "businessId, employeeId, amount, yearValue and monthValue are required"));
+        }
+        if (businessId == null || !businessId.equals(request.getBusinessId())
+                || ("SUBSHOP".equals(role) && (actorId == null || !actorId.equals(request.getEmployeeId())))) {
+            return ResponseEntity.status(403).body(Map.of("error", "Withdrawal is outside this session"));
         }
         request.setId(null);
         request.setStatus("PENDING");
@@ -108,6 +118,11 @@ public class CommissionController {
         msg.setReadByEmployee(true);
         subshopMessageRepository.save(msg);
         return ResponseEntity.ok(saved);
+    }
+
+    private Long claimAsLong(Jwt jwt, String claim) {
+        Object value = jwt.getClaims().get(claim);
+        return value instanceof Number ? ((Number) value).longValue() : null;
     }
 
     @PutMapping("/withdrawals/{id}/mark-paid")

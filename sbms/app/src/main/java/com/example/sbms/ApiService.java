@@ -5,6 +5,7 @@ import retrofit2.http.Body;
 import retrofit2.http.Field;
 import retrofit2.http.FormUrlEncoded;
 import retrofit2.http.POST;
+import com.example.sbms.model.GoogleLoginRequest;
 
 public interface ApiService {
 
@@ -15,4 +16,7 @@ public interface ApiService {
     @FormUrlEncoded
     @POST("login")
     Call<Business> loginBusiness(@Field("email") String email, @Field("password") String password);
+
+    @POST("google")
+    Call<Business> loginWithGoogle(@Body GoogleLoginRequest request);
 }

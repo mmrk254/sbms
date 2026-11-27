@@ -67,16 +67,25 @@ public class ChatbotActivity extends AppCompatActivity {
 		View rootView = findViewById(android.R.id.content);
 		inputContainer = findViewById(R.id.inputContainer);
 
+		int rootPaddingLeft = rootView.getPaddingLeft();
+		int rootPaddingTop = rootView.getPaddingTop();
+		int rootPaddingRight = rootView.getPaddingRight();
+		int rootPaddingBottom = rootView.getPaddingBottom();
+		int inputPaddingBottom = inputContainer.getPaddingBottom();
 		ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, insets) -> {
 			int imeHeight = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
 			int navBarHeight = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
+			androidx.core.graphics.Insets safe = insets.getInsets(
+					WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+			rootView.setPadding(rootPaddingLeft + safe.left, rootPaddingTop + safe.top,
+					rootPaddingRight + safe.right, rootPaddingBottom);
 
 			int bottomPadding = Math.max(imeHeight, navBarHeight);
 			inputContainer.setPadding(
 					inputContainer.getPaddingLeft(),
 					inputContainer.getPaddingTop(),
 					inputContainer.getPaddingRight(),
-					bottomPadding
+				inputPaddingBottom + bottomPadding
 			);
 			return insets;
 		});
@@ -370,25 +379,14 @@ public class ChatbotActivity extends AppCompatActivity {
 	 */
 	public static class ApiConfig {
 
-		private static final String AUTH_BASE_URL_EMULATOR = "http://10.0.2.2:8080/api/auth/";
-		private static final String AUTH_BASE_URL_DEVICE = "https://regrettable-wynter-stenographical.ngrok-free.dev/api/auth/";
-
-		private static final String CHATBOT_BASE_URL_EMULATOR = "http://10.0.2.2:8080/api/chatbot/";
-		// Chatbot is proxied through Spring Boot now (single ngrok URL).
-		private static final String CHATBOT_BASE_URL_DEVICE = "https://regrettable-wynter-stenographical.ngrok-free.dev/api/chatbot/";
+		private static final String API_BASE_URL = com.example.sbms.BuildConfig.API_BASE_URL;
 
 		public static String getAuthBaseUrl() {
-			return isEmulator() ? AUTH_BASE_URL_EMULATOR : AUTH_BASE_URL_DEVICE;
+			return API_BASE_URL + "api/auth/";
 		}
 
 		public static String getChatbotBaseUrl() {
-			return isEmulator() ? CHATBOT_BASE_URL_EMULATOR : CHATBOT_BASE_URL_DEVICE;
-		}
-
-		private static boolean isEmulator() {
-			return android.os.Build.FINGERPRINT.contains("generic")
-					|| android.os.Build.MODEL.contains("Emulator")
-					|| android.os.Build.MODEL.contains("Android SDK built for x86");
+			return API_BASE_URL + "api/chatbot/";
 		}
 	}
 }

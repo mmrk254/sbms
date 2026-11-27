@@ -2,9 +2,20 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+val configuredApiBaseUrl = providers.gradleProperty("SBMS_API_BASE_URL")
+    .orElse(providers.environmentVariable("SBMS_API_BASE_URL"))
+    .orElse("http://10.0.2.2:8080/")
+    .get()
+val configuredGoogleWebClientId = providers.gradleProperty("SBMS_GOOGLE_CLIENT_ID")
+    .orElse(providers.environmentVariable("SBMS_GOOGLE_CLIENT_ID"))
+    .orElse("")
+    .get()
+
 android {
     namespace = "com.example.sbms"
     compileSdk = 36
+
+    buildFeatures { buildConfig = true }
 
     defaultConfig {
         applicationId = "com.example.sbms"
@@ -12,11 +23,15 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "API_BASE_URL", "\"$configuredApiBaseUrl\"")
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$configuredGoogleWebClientId\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
+        debug { manifestPlaceholders["usesCleartextTraffic"] = "true" }
         release {
+            manifestPlaceholders["usesCleartextTraffic"] = "false"
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

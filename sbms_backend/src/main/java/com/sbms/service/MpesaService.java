@@ -5,6 +5,7 @@ import com.sbms.dto.mpesa.StkPushInitResponse;
 import com.sbms.dto.mpesa.StkPushStatusResponse;
 import com.sbms.dto.CustomerOrderPaymentPaidRequestDto;
 import com.sbms.dto.SaleRequestDto;
+import com.sbms.entity.CustomerOrder;
 import com.sbms.entity.Payment;
 import com.sbms.repository.PaymentRepository;
 import com.sbms.repository.SaleRepository;
@@ -70,6 +71,7 @@ public class MpesaService {
     private final ConcurrentHashMap<String, String>  customerNameStore    = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, String>  categoryStore        = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Long>    employeeIdStore      = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Long>    orderBusinessIdStore = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Boolean> saleRecordedStore    = new ConcurrentHashMap<>();
 
     private static final String SANDBOX_BASE = "https://sandbox.safaricom.co.ke";
@@ -178,6 +180,7 @@ public class MpesaService {
                 amountStore.put(checkoutId, req.getAmount());
                 if (req.getOrderId() != null && req.getOrderId() > 0) {
                     orderIdStore.put(checkoutId, req.getOrderId());
+                    orderBusinessIdStore.put(checkoutId, req.getBusinessId());
                 }
                 if (req.getProductId() != null) productIdStore.put(checkoutId, req.getProductId());
                 if (req.getQuantity() != null) quantityStore.put(checkoutId, req.getQuantity());
@@ -201,6 +204,7 @@ public class MpesaService {
     public StkPushStatusResponse queryStkStatus(String checkoutRequestId) throws IOException {
         StkPushStatusResponse cached = statusStore.get(checkoutRequestId);
         if (cached != null && !"PENDING".equals(cached.getStatus())) return cached;
+        if (cached == null) throw new IllegalArgumentException("Checkout request not found");
 
         String token     = getAccessToken();
         String timestamp = generateTimestamp();
@@ -252,6 +256,14 @@ public class MpesaService {
             }
             return result;
         }
+    }
+
+    public boolean checkoutBelongsToBusiness(String checkoutRequestId, Long businessId) {
+        return businessId != null && businessId.equals(businessIdStore.get(checkoutRequestId));
+    }
+
+    public boolean isOrderCheckout(String checkoutRequestId) {
+        return orderIdStore.containsKey(checkoutRequestId);
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -354,6 +366,13 @@ public class MpesaService {
         try {
             Long orderId = orderIdStore.get(checkoutId);
             if (orderId == null || orderId <= 0) return;
+            Long expectedBusinessId = orderBusinessIdStore.get(checkoutId);
+            CustomerOrder order = customerOrderService.findOrderById(orderId).orElse(null);
+            if (order == null || expectedBusinessId == null || !expectedBusinessId.equals(order.getBusinessId())) return;
+            if (!"Mpesa".equalsIgnoreCase(order.getPaymentMethod())
+                    || !"PENDING".equalsIgnoreCase(order.getPaymentStatus())) return;
+            Double expectedAmount = amountStore.get(checkoutId);
+            if (expectedAmount == null || Math.ceil(order.getTotalAmountKes().doubleValue()) != Math.ceil(expectedAmount)) return;
             String receipt = (status.getReceipt() != null && !status.getReceipt().isBlank())
                     ? status.getReceipt()
                     : checkoutId;

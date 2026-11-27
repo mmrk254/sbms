@@ -11,11 +11,22 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 
 import com.example.sbms.activity.SubshopLoginActivity;
+import com.example.sbms.api.ApiClient;
+import com.example.sbms.utils.SecureTokenStore;
 import com.example.sbms.utils.PreferencesManager;
+import com.example.sbms.model.GoogleLoginRequest;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.tasks.Task;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -35,6 +46,7 @@ public class LoginActivity extends AppCompatActivity {
     private TextView tvRegisterHere, tvBackToMain, tvForgotPassword, tvSubshopLogin;
 
     private ApiService apiService;
+    private GoogleSignInClient googleSignInClient;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,36 +68,42 @@ public class LoginActivity extends AppCompatActivity {
         // Underline the register link
         tvRegisterHere.setPaintFlags(tvRegisterHere.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
 
-        // Setup Retrofit
-        String baseUrl = getBaseUrl();
+        apiService = ApiClient.getAuthRetrofitInstance().create(ApiService.class);
 
-        // HTTP logging interceptor for debugging
-        HttpLoggingInterceptor loggingInterceptor = new HttpLoggingInterceptor();
-        loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
+        ActivityResultLauncher<Intent> googleSignInLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(), result -> {
+                    if (result.getResultCode() != RESULT_OK || result.getData() == null) return;
+                    try {
+                        Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(result.getData());
+                        GoogleSignInAccount account = task.getResult(ApiException.class);
+                        if (account.getIdToken() == null || account.getIdToken().isBlank()) {
+                            Toast.makeText(this, "Google did not return a sign-in token. Check the OAuth setup.", Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        loginWithGoogle(account.getIdToken());
+                    } catch (ApiException ex) {
+                        Toast.makeText(this, "Google sign-in was cancelled or could not be completed.", Toast.LENGTH_LONG).show();
+                    }
+                });
 
-        OkHttpClient client = new OkHttpClient.Builder()
-                .connectTimeout(15, TimeUnit.SECONDS)
-                .readTimeout(20, TimeUnit.SECONDS)
-                .writeTimeout(20, TimeUnit.SECONDS)
-                .retryOnConnectionFailure(true)
-                .addInterceptor(loggingInterceptor)
-                .build();
-
-        Retrofit retrofit = new Retrofit.Builder()
-                .baseUrl(baseUrl)
-                .client(client)
-                .addConverterFactory(GsonConverterFactory.create())
-                .build();
-
-        apiService = retrofit.create(ApiService.class);
-
-        // Log the base URL for debugging
-        android.util.Log.d("LoginActivity", "Base URL: " + baseUrl);
+        String googleClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID;
+        if (googleClientId != null && !googleClientId.isBlank()) {
+            GoogleSignInOptions googleOptions = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                    .requestEmail()
+                    .requestIdToken(googleClientId)
+                    .build();
+            googleSignInClient = GoogleSignIn.getClient(this, googleOptions);
+        }
 
         btnLogin.setOnClickListener(v -> handleLogin());
         if (btnGoogleLoginComingSoon != null) {
-            btnGoogleLoginComingSoon.setOnClickListener(v ->
-                    Toast.makeText(LoginActivity.this, "Google sign-in option coming soon", Toast.LENGTH_SHORT).show());
+            btnGoogleLoginComingSoon.setOnClickListener(v -> {
+                if (googleSignInClient == null) {
+                    Toast.makeText(this, "Google sign-in needs the SBMS OAuth client ID to be configured.", Toast.LENGTH_LONG).show();
+                } else {
+                    googleSignInLauncher.launch(googleSignInClient.getSignInIntent());
+                }
+            });
         }
 
         // Navigation listeners
@@ -107,24 +125,7 @@ public class LoginActivity extends AppCompatActivity {
                     startActivity(new Intent(LoginActivity.this, SubshopLoginActivity.class)));
         }
     }
-
-    /**
-     * Get the base URL for API calls
-     * - Emulator: Uses 10.0.2.2 (Android's alias for host machine)
-     * - Physical Device: Uses ngrok URL for external access
-     */
-    private String getBaseUrl() {
-        // Detect emulator or real device
-        boolean isEmulator = android.os.Build.FINGERPRINT.contains("generic")
-                || android.os.Build.MODEL.contains("Emulator")
-                || android.os.Build.MODEL.contains("Android SDK built for x86");
-
-        // Base URL should end with / for Retrofit to append endpoints correctly
-        if (isEmulator) return "http://10.0.2.2:8080/api/auth/";
-        else return "https://regrettable-wynter-stenographical.ngrok-free.dev/api/auth/";
-    }
-
-    /**
+/**
      * Handle login button click
      * Validates inputs and makes API call to backend
      */
@@ -166,37 +167,7 @@ public class LoginActivity extends AppCompatActivity {
                 android.util.Log.d("LoginActivity", "Response code: " + response.code());
 
                 if (response.isSuccessful() && response.body() != null) {
-                    Business business = response.body();
-                    PreferencesManager preferencesManager = new PreferencesManager(LoginActivity.this);
-
-                    android.util.Log.d("LoginActivity", "Login successful for: " + business.getBusinessName());
-                    preferencesManager.clearSubshopSession();
-
-                    // Store user data in SharedPreferences for session management
-                    SharedPreferences prefs = getSharedPreferences("user_prefs", MODE_PRIVATE);
-                    SharedPreferences.Editor editor = prefs.edit();
-                    editor.putLong("business_id", business.getId());
-                    editor.putString("business_name", business.getBusinessName());
-                    editor.putString("owner_name", business.getOwnerName());
-                    editor.putString("email", business.getEmail());
-                    editor.putString("phone", business.getPhone());
-                    editor.putString("business_category", business.getBusinessCategory());
-                    editor.putString("location", business.getLocation());
-                    editor.putBoolean("is_logged_in", true);
-                    editor.apply();
-
-                    Toast.makeText(LoginActivity.this,
-                            "Welcome back, " + business.getBusinessName() + "!",
-                            Toast.LENGTH_SHORT).show();
-
-                    // Navigate to Dashboard with user data
-                    Intent intent = new Intent(LoginActivity.this, DashboardActivity.class);
-                    intent.putExtra("business_id", business.getId());
-                    intent.putExtra("business_name", business.getBusinessName());
-                    intent.putExtra("owner_name", business.getOwnerName());
-                    intent.putExtra("email", business.getEmail());
-                    startActivity(intent);
-                    finish();
+                    openBusinessSession(response.body());
                 } else {
                     // Handle error responses
                     String errorMsg = "Login failed";
@@ -230,10 +201,67 @@ public class LoginActivity extends AppCompatActivity {
                 String errorMsg = "Connection error. Please check:\n" +
                         "• Internet connection\n" +
                         "• Server is running\n" +
-                        "• Ngrok URL is correct";
+                        "• SBMS service is available";
 
                 Toast.makeText(LoginActivity.this, errorMsg, Toast.LENGTH_LONG).show();
             }
         });
+    }
+
+    private void loginWithGoogle(String idToken) {
+        progressBar.setVisibility(View.VISIBLE);
+        btnGoogleLoginComingSoon.setEnabled(false);
+        apiService.loginWithGoogle(new GoogleLoginRequest(idToken)).enqueue(new Callback<Business>() {
+            @Override
+            public void onResponse(Call<Business> call, Response<Business> response) {
+                progressBar.setVisibility(View.GONE);
+                btnGoogleLoginComingSoon.setEnabled(true);
+                if (response.isSuccessful() && response.body() != null) {
+                    openBusinessSession(response.body());
+                } else {
+                    Toast.makeText(LoginActivity.this,
+                            response.code() == 404 || response.code() == 401
+                                    ? "No SBMS account is linked to this Google account. Register with the same email first."
+                                    : "Google sign-in could not be completed.",
+                            Toast.LENGTH_LONG).show();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Business> call, Throwable error) {
+                progressBar.setVisibility(View.GONE);
+                btnGoogleLoginComingSoon.setEnabled(true);
+                Toast.makeText(LoginActivity.this, "Could not reach SBMS. Check your connection and try again.", Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void openBusinessSession(Business business) {
+        if (business == null || business.getId() == null || business.getAccessToken() == null
+                || business.getAccessToken().isBlank()) {
+            Toast.makeText(this, "SBMS did not return a valid session. Please try again.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        new PreferencesManager(this).clearSubshopSession();
+        SharedPreferences prefs = getSharedPreferences("user_prefs", MODE_PRIVATE);
+        prefs.edit()
+                .putLong("business_id", business.getId())
+                .putString("business_name", business.getBusinessName())
+                .putString("owner_name", business.getOwnerName())
+                .putString("email", business.getEmail())
+                .putString("phone", business.getPhone())
+                .putString("business_category", business.getBusinessCategory())
+                .putString("location", business.getLocation())
+                .putBoolean("is_logged_in", true)
+                .apply();
+        SecureTokenStore.setToken("owner", business.getAccessToken());
+
+        Intent intent = new Intent(this, DashboardActivity.class);
+        intent.putExtra("business_id", business.getId());
+        intent.putExtra("business_name", business.getBusinessName());
+        intent.putExtra("owner_name", business.getOwnerName());
+        intent.putExtra("email", business.getEmail());
+        startActivity(intent);
+        finish();
     }
 }
