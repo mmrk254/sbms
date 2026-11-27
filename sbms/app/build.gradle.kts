@@ -4,7 +4,7 @@ plugins {
 
 val configuredApiBaseUrl = providers.gradleProperty("SBMS_API_BASE_URL")
     .orElse(providers.environmentVariable("SBMS_API_BASE_URL"))
-    .orElse("http://10.0.2.2:8080/")
+    .orElse("https://sbms-api-oamj.onrender.com/")
     .get()
 val configuredGoogleWebClientId = providers.gradleProperty("SBMS_GOOGLE_CLIENT_ID")
     .orElse(providers.environmentVariable("SBMS_GOOGLE_CLIENT_ID"))
