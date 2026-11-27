@@ -109,7 +109,7 @@ public class SecurityConfig {
                                 "/api/auth/register", "/api/auth/login", "/api/auth/google",
                                 "/api/subshops/login", "/api/orders", "/payments/mpesa/stk-push").permitAll()
                         .requestMatchers(HttpMethod.GET,
-                                "/api/auth/health", "/api/auth/top-businesses", "/api/orders/track", "/order", "/shop",
+                                "/api/auth/health", "/api/orders/track", "/order", "/shop",
                                 "/api/public/business/*/products", "/api/public/business/*/reviews",
                                 "/api/public/products/*/business/*", "/payments/mpesa/stk-status").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/orders/*/customer/confirm-received").permitAll()

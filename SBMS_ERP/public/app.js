@@ -20,7 +20,6 @@ const state = {
   messages: [],
   commissions: [],
   pendingCommissions: [],
-  topBusinesses: [],
   search: '',
   category: 'All',
   cart: [],
@@ -44,7 +43,6 @@ boot().catch(error => {
 
 async function boot() {
   state.config = await fetchJson('/api/config');
-  await loadPublicData();
   try {
     const session = await fetchJson('/api/auth/session');
     state.session = toSession(session);
@@ -143,7 +141,7 @@ async function loadData() {
   state.loading = true;
   render();
   const businessId = state.session.businessId;
-  const [products, sales, lowStock, categories, employees, expenses, payments, cashflow, orders, subshops, messages, pendingCommissions, topBusinesses] = await Promise.all([
+  const [products, sales, lowStock, categories, employees, expenses, payments, cashflow, orders, subshops, messages, pendingCommissions] = await Promise.all([
     fetchJson(`/api/products/business/${businessId}`).catch(() => []),
     fetchJson(`/api/sales/${businessId}`).catch(() => []),
     fetchJson(`/api/products/business/${businessId}/low-stock`).catch(() => []),
@@ -155,8 +153,7 @@ async function loadData() {
     fetchJson(`/api/orders/business/${businessId}`).catch(() => []),
     fetchJson(`/api/subshops/business/${businessId}`).catch(() => []),
     fetchJson(`/api/messages/business/${businessId}`).catch(() => []),
-    fetchJson(`/api/commissions/business/${businessId}/withdrawals/pending`).catch(() => []),
-    fetchJson(`/api/auth/top-businesses?limit=5`).catch(() => [])
+    fetchJson(`/api/commissions/business/${businessId}/withdrawals/pending`).catch(() => [])
   ]);
   state.products = Array.isArray(products) ? products : [];
   state.sales = Array.isArray(sales) ? sales : [];
@@ -171,13 +168,8 @@ async function loadData() {
   state.messages = Array.isArray(messages) ? messages : [];
   state.commissions = Array.isArray(pendingCommissions) ? pendingCommissions : [];
   state.pendingCommissions = Array.isArray(pendingCommissions) ? pendingCommissions : [];
-  state.topBusinesses = Array.isArray(topBusinesses) ? topBusinesses : [];
   state.loading = false;
   render();
-}
-
-async function loadPublicData() {
-  state.topBusinesses = await fetchJson('/api/auth/top-businesses?limit=5').catch(() => []);
 }
 
 async function performLogin(loginForm) {
@@ -388,26 +380,6 @@ function renderMain() {
             ${quickAction('Review products', 'inventory')}
             ${quickAction('Ask chatbot', 'chatbot')}
           </div>
-        </div>
-      </div>
-      <div class="card" style="margin-top:18px;">
-        <div class="toolbar" style="justify-content:space-between;">
-          <div>
-            <h3>Top businesses</h3>
-            <p class="muted">Live records from the SBMS database.</p>
-          </div>
-          <span class="pill">${state.topBusinesses.length} businesses</span>
-        </div>
-        <div class="grid cards-2" style="margin-top:16px;">
-          ${state.topBusinesses.map(business => `
-            <div class="spot" style="border-radius:20px; padding:16px; background:#f8faff; border:1px solid var(--border);">
-              <div class="cart-row">
-                <strong>${escapeHtml(business.businessName || 'Business')}</strong>
-                <span class="tag success">${formatMoney(business.totalSales || 0)}</span>
-              </div>
-              <div class="muted">${escapeHtml(business.ownerName || '—')} · ${escapeHtml(business.businessCategory || '—')}</div>
-            </div>
-          `).join('')}
         </div>
       </div>
     `,
@@ -1400,150 +1372,11 @@ function toSession(business) {
 }
 
 function renderAuth() {
-  return `
-    <div class="login-wrap">
-      <div class="login-card">
-        <section class="hero">
-          <div class="brand">
-            <div class="brand-mark">${icon('dashboard')}</div>
-            <div>SBMS ERP</div>
-          </div>
-          <div style="margin-top:24px;">
-            <h1 style="font-size:42px; line-height:1.05; margin:0;">ERP for the SBMS business stack.</h1>
-            <p style="margin-top:14px; max-width:520px; color:rgba(255,255,255,.88);">
-              A clean web system that mirrors the app's visual style and adds POS, inventory, sales, and chatbot access.
-            </p>
-          </div>
-          <div class="stat">
-            <div class="spot"><strong>✓</strong> Same backend API structure</div>
-            <div class="spot"><strong>✓</strong> POS flow with hold-ready cart</div>
-            <div class="spot"><strong>✓</strong> Existing data ready</div>
-          </div>
-        <div class="footer-note">Connected to SBMS</div>
-      </section>
-        <section class="form-panel">
-          <div class="pill-row">
-            <button class="pill active" data-auth-tab="login">Login</button>
-            <button class="pill" data-auth-tab="register">Register</button>
-          </div>
-          <div data-auth-panel="login" style="margin-top:18px;">
-            <h2>Welcome back</h2>
-            <p class="muted">Use the existing SBMS business credentials.</p>
-            <form id="loginForm" class="form-grid">
-              <input class="input" name="email" type="email" placeholder="Email" required />
-              <input class="input" name="password" type="password" placeholder="Password" required />
-              <button id="loginSubmit" class="btn btn-primary" type="button">${icon('user')} Sign in</button>
-            </form>
-          </div>
-          <div data-auth-panel="register" style="margin-top:18px; display:none;">
-            <h2>Create business</h2>
-            <p class="muted">Registers against the existing Spring Boot auth endpoint.</p>
-            <form id="registerForm" class="form-grid">
-              <input class="input" name="businessName" placeholder="Business name" required />
-              <input class="input" name="ownerName" placeholder="Owner name" required />
-              <input class="input" name="email" type="email" placeholder="Email" required />
-              <input class="input" name="phone" placeholder="Phone" required />
-              <input class="input" name="businessCategory" placeholder="Business category" required />
-              <input class="input" name="location" placeholder="Location" required />
-              <input class="input" name="password" type="password" placeholder="Password" required />
-              <button id="registerSubmit" class="btn btn-primary" type="button">${icon('add')} Register</button>
-            </form>
-          </div>
-        </section>
-      </div>
-    </div>
-  `;
-}
-
-function renderError(error) {
-  return `<div class="login-wrap"><div class="card"><h1>Unable to start</h1><p class="muted">${escapeHtml(error.message)}</p></div></div>`;
-}
-
-function valueById(id) {
-  const element = document.getElementById(id);
-  return element ? element.value.trim() : '';
-}
-
-function formatMoney(value) {
-  return new Intl.NumberFormat('en-KE', {
-    style: 'currency',
-    currency: 'KES',
-    maximumFractionDigits: 2
-  }).format(Number(value || 0));
-}
-
-function formatCompact(value) {
-  return new Intl.NumberFormat('en-KE', {
-    notation: 'compact',
-    maximumFractionDigits: 1
-  }).format(Number(value || 0));
-}
-
-function formatDateOverride(value) {
-  if (!value) return '—';
-  const date = typeof value === 'number' ? new Date(value) : new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' });
-}
-
-function isToday(value) {
-  if (!value) return false;
-  const date = typeof value === 'number' ? new Date(value) : new Date(value);
-  if (Number.isNaN(date.getTime())) return false;
-  const today = new Date();
-  return date.toDateString() === today.toDateString();
-}
-
-function escapeHtml(value) {
-  return String(value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
-function icon(name) {
-  const map = {
-    dashboard: '▣',
-    pos: '⌖',
-    inventory: '▤',
-    sales: '⇄',
-    chatbot: '✦',
-    logout: '⟲',
-    add: '+',
-    search: '⌕',
-    cart: '◫',
-    money: '₵',
-    stock: '▢',
-    user: '◉',
-    lock: '⌧'
-  };
-  return map[name] || '•';
-}
-
-function formatDate(value) {
-  if (!value) return '—';
-  const date = typeof value === 'number' ? new Date(value) : new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' });
+  return renderAuthOverride();
 }
 
 function renderAuthOverride() {
   const activeTab = state.authMode || 'business';
-  const businessCards = state.topBusinesses.length
-    ? state.topBusinesses.map(business => `
-        <div class="spot" style="border-radius:18px; padding:14px; background:#f8faff; border:1px solid var(--border);">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
-            <strong>${escapeHtml(business.businessName || 'Business')}</strong>
-            <span class="pill">#${escapeHtml(business.id)}</span>
-          </div>
-          <div class="muted" style="margin-top:6px;">${escapeHtml(business.ownerName || 'Owner')} · ${escapeHtml(business.businessCategory || 'Business')}</div>
-          <div class="muted" style="margin-top:4px;">${formatMoney(business.totalSales || 0)}</div>
-        </div>
-      `).join('')
-    : '<div class="muted">No public business summary is available yet.</div>';
-
   return `
     <div class="login-wrap">
       <div class="login-card">
@@ -1553,17 +1386,18 @@ function renderAuthOverride() {
             <div>SBMS ERP</div>
           </div>
           <div style="margin-top:24px;">
-            <h1 style="font-size:42px; line-height:1.05; margin:0;">ERP for the SBMS business stack.</h1>
-            <p style="margin-top:14px; max-width:520px; color:rgba(255,255,255,.88);">
-              A clean web system that mirrors the app's visual style and adds POS, inventory, sales, chatbot access, and subshop login.
+            <p class="eyebrow">BUSINESS OPERATIONS</p>
+            <h1>Run the business from one clear view.</h1>
+            <p class="hero-description">
+              Track sales, manage stock, and keep your team and locations in sync from a single workspace.
             </p>
           </div>
-          <div class="stat">
-            <div class="spot"><strong>✓</strong> Same backend API structure</div>
-            <div class="spot"><strong>✓</strong> POS flow with hold-ready cart</div>
-            <div class="spot"><strong>✓</strong> Existing data ready</div>
+          <div class="hero-capabilities">
+            <div><span>01</span><strong>Sales and checkout</strong><small>Record transactions and review performance.</small></div>
+            <div><span>02</span><strong>Inventory control</strong><small>Follow stock levels and product movement.</small></div>
+            <div><span>03</span><strong>Team operations</strong><small>Manage orders, staff, and subshops.</small></div>
           </div>
-          <div class="footer-note">Connected to SBMS</div>
+          <div class="footer-note">One workspace for your business operations</div>
         </section>
         <section class="form-panel">
           <div class="pill-row">
@@ -1610,12 +1444,9 @@ function renderAuthOverride() {
             </form>
           </div>
 
-          <div style="margin-top:24px;">
-            <h3 style="margin:0 0 12px;">Known businesses</h3>
-            <p class="muted" style="margin-top:0;">These records come from your existing database and help confirm the backend connection.</p>
-            <div class="grid cards-2">
-              ${businessCards}
-            </div>
+          <div class="auth-assurance">
+            <span class="assurance-mark">${icon('lock')}</span>
+            <div><strong>Private business access</strong><p>Sign in with your SBMS account to open your workspace.</p></div>
           </div>
         </section>
       </div>

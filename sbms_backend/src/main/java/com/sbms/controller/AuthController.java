@@ -1,6 +1,5 @@
 package com.sbms.controller;
 
-import com.sbms.dto.BusinessStatsDto;
 import com.sbms.dto.GoogleLoginRequest;
 import com.sbms.model.Business;
 import com.sbms.service.BusinessService;
@@ -11,7 +10,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -59,15 +57,6 @@ public class AuthController {
         } catch (Exception e) {
             return ResponseEntity.status(401).body(Map.of("message", "Google sign-in failed"));
         }
-    }
-
-    /**
-     * Get top businesses by sales
-     */
-    @GetMapping("/top-businesses")
-    public ResponseEntity<List<BusinessStatsDto>> getTopBusinesses(@RequestParam(defaultValue = "3") int limit) {
-        List<BusinessStatsDto> topBusinesses = businessService.getTopBusinessesBySales(limit);
-        return ResponseEntity.ok(topBusinesses);
     }
 
     /**

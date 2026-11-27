@@ -1,5 +1,7 @@
 # SBMS ERP
 
+Live demo: [sbms-erp.onrender.com](https://sbms-erp.onrender.com). The Spring Boot API is available at [sbms-api-oamj.onrender.com](https://sbms-api-oamj.onrender.com).
+
 Web ERP for SBMS with a POS module, chatbot access, and backend proxying to the existing SBMS services.
 
 ## Run

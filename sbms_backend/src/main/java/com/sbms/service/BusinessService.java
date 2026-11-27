@@ -1,6 +1,5 @@
 package com.sbms.service;
 
-import com.sbms.dto.BusinessStatsDto;
 import com.sbms.model.Business;
 import com.sbms.repository.BusinessRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,10 +7,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 public class BusinessService {
@@ -45,30 +41,6 @@ public class BusinessService {
     public Business loginWithGoogleEmail(String email) {
         return businessRepository.findByEmailIgnoreCase(normalizeEmail(email))
                 .orElseThrow(() -> new RuntimeException("Business account not found"));
-    }
-
-    /**
-     * Get top businesses by total sales
-     */
-    public List<BusinessStatsDto> getTopBusinessesBySales(int limit) {
-        List<Object[]> results = businessRepository.findTopBusinessesBySales(limit);
-
-        return results.stream()
-                .map(row -> {
-                    BusinessStatsDto dto = new BusinessStatsDto();
-                    dto.setId(((Number) row[0]).longValue());
-                    dto.setBusinessName((String) row[1]);
-                    dto.setOwnerName((String) row[2]);
-                    dto.setBusinessCategory((String) row[3]);
-
-                    // Handle different number types from database
-                    Number salesNumber = (Number) row[4];
-                    dto.setTotalSales(salesNumber != null ?
-                            new BigDecimal(salesNumber.toString()) : BigDecimal.ZERO);
-
-                    return dto;
-                })
-                .collect(Collectors.toList());
     }
 
     /**
