@@ -219,11 +219,21 @@ public class LoginActivity extends AppCompatActivity {
                 if (response.isSuccessful() && response.body() != null) {
                     openBusinessSession(response.body());
                 } else {
-                    Toast.makeText(LoginActivity.this,
-                            response.code() == 404 || response.code() == 401
-                                    ? "No SBMS account is linked to this Google account. Register with the same email first."
-                                    : "Google sign-in could not be completed.",
-                            Toast.LENGTH_LONG).show();
+                    if (response.code() == 404) {
+                        GoogleSignInAccount account = GoogleSignIn.getLastSignedInAccount(LoginActivity.this);
+                        Intent intent = new Intent(LoginActivity.this, RegisterActivity.class);
+                        intent.putExtra(RegisterActivity.EXTRA_GOOGLE_ID_TOKEN, idToken);
+                        if (account != null) {
+                            intent.putExtra(RegisterActivity.EXTRA_GOOGLE_EMAIL, account.getEmail());
+                            intent.putExtra(RegisterActivity.EXTRA_GOOGLE_NAME, account.getDisplayName());
+                        }
+                        startActivity(intent);
+                    } else {
+                        Toast.makeText(LoginActivity.this,
+                                response.code() == 401 ? "Google could not verify this account. Try again or use the other sign-in option."
+                                        : "Google sign-in could not be completed.",
+                                Toast.LENGTH_LONG).show();
+                    }
                 }
             }
 

@@ -1,6 +1,7 @@
 package com.sbms.controller;
 
 import com.sbms.dto.GoogleLoginRequest;
+import com.sbms.dto.GoogleBusinessRegistrationRequest;
 import com.sbms.model.Business;
 import com.sbms.service.BusinessService;
 import com.sbms.service.JwtTokenService;
@@ -49,11 +50,31 @@ public class AuthController {
     @PostMapping("/google")
     public ResponseEntity<?> googleLogin(@RequestBody GoogleLoginRequest request) {
         try {
-            Business business = googleSignInService.login(request.getIdToken());
+            Business business = googleSignInService.login(request.getIdToken()).orElse(null);
+            if (business == null) {
+                return ResponseEntity.status(404).body(Map.of("message", "Complete business registration"));
+            }
             business.setAccessToken(jwtTokenService.issueBusinessToken(business.getId()));
             return ResponseEntity.ok(business);
         } catch (IllegalStateException e) {
             return ResponseEntity.status(503).body(Map.of("message", "Google sign-in is not configured"));
+        } catch (Exception e) {
+            return ResponseEntity.status(401).body(Map.of("message", "Google sign-in failed"));
+        }
+    }
+
+    @PostMapping("/google/register")
+    public ResponseEntity<?> googleRegister(@RequestBody GoogleBusinessRegistrationRequest request) {
+        try {
+            Business business = googleSignInService.register(request);
+            business.setAccessToken(jwtTokenService.issueBusinessToken(business.getId()));
+            return ResponseEntity.status(201).body(business);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(503).body(Map.of("message", "Google sign-in is not configured"));
+        } catch (com.sbms.service.DuplicateBusinessEmailException e) {
+            return ResponseEntity.status(409).body(Map.of("message", "A business account already uses this email"));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(401).body(Map.of("message", "Google sign-in failed"));
         }

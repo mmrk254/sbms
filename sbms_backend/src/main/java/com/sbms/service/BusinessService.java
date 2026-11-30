@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class BusinessService {
@@ -41,6 +42,25 @@ public class BusinessService {
     public Business loginWithGoogleEmail(String email) {
         return businessRepository.findByEmailIgnoreCase(normalizeEmail(email))
                 .orElseThrow(() -> new RuntimeException("Business account not found"));
+    }
+
+    @Transactional
+    public Business registerWithGoogle(String email, String ownerName, String businessName,
+                                       String phone, String category, String location) {
+        String normalizedEmail = normalizeEmail(email);
+        if (businessRepository.findByEmailIgnoreCase(normalizedEmail).isPresent()) {
+            throw new DuplicateBusinessEmailException();
+        }
+        Business business = new Business();
+        business.setBusinessName(businessName.trim());
+        business.setOwnerName(ownerName == null || ownerName.isBlank() ? normalizedEmail : ownerName.trim());
+        business.setEmail(normalizedEmail);
+        business.setPhone(phone.trim());
+        business.setBusinessCategory(category.trim());
+        business.setLocation(location.trim());
+        // Google owns authentication for this account; store only an unusable random password hash.
+        business.setPasswordHash(passwordEncoder.encode(UUID.randomUUID().toString()));
+        return businessRepository.save(business);
     }
 
     /**

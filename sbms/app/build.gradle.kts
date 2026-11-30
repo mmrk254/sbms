@@ -8,7 +8,7 @@ val configuredApiBaseUrl = providers.gradleProperty("SBMS_API_BASE_URL")
     .get()
 val configuredGoogleWebClientId = providers.gradleProperty("SBMS_GOOGLE_CLIENT_ID")
     .orElse(providers.environmentVariable("SBMS_GOOGLE_CLIENT_ID"))
-    .orElse("")
+    .orElse("992629919828-r78r4acp1u889k5ji39i9d1laoikfocs.apps.googleusercontent.com")
     .get()
 
 android {

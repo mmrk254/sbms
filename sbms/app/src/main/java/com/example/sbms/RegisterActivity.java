@@ -21,6 +21,8 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import com.example.sbms.utils.PreferencesManager;
 import com.example.sbms.api.ApiClient;
 import com.example.sbms.utils.SecureTokenStore;
+import com.example.sbms.model.GoogleBusinessRegistrationRequest;
+import com.example.sbms.model.GoogleLoginRequest;
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.auth.api.signin.GoogleSignInClient;
@@ -37,6 +39,9 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 public class RegisterActivity extends AppCompatActivity {
+    public static final String EXTRA_GOOGLE_ID_TOKEN = "google_id_token";
+    public static final String EXTRA_GOOGLE_EMAIL = "google_email";
+    public static final String EXTRA_GOOGLE_NAME = "google_name";
 
     private TextInputLayout tilBusinessName, tilOwnerName, tilEmail, tilPhone,
             tilCategory, tilLocation, tilPassword, tilConfirmPassword;
@@ -46,7 +51,8 @@ public class RegisterActivity extends AppCompatActivity {
     private CheckBox cbTerms;
     private Button btnRegister, btnGoogleRegisterComingSoon;
     private ProgressBar progressBar;
-    private TextView tvSignIn, tvBackToMain, tvTermsLink, tvPrivacyLink;
+    private TextView tvSignIn, tvBackToMain, tvTermsLink, tvPrivacyLink, tvRegisterTitle,
+            tvRegisterSubtitle, tvSecuritySection;
 
     private String[] businessCategories = {
             "Retail & E-commerce", "Food & Beverage", "Technology & Software",
@@ -57,6 +63,8 @@ public class RegisterActivity extends AppCompatActivity {
     };
 
     private ApiService apiService;
+    private String googleIdToken;
+    private GoogleSignInClient googleSignInClient;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -90,6 +98,9 @@ public class RegisterActivity extends AppCompatActivity {
         tvBackToMain = findViewById(R.id.tvBackToMain);
         tvTermsLink = findViewById(R.id.tvTermsLink);
         tvPrivacyLink = findViewById(R.id.tvPrivacyLink);
+        tvRegisterTitle = findViewById(R.id.tvRegisterTitle);
+        tvRegisterSubtitle = findViewById(R.id.tvRegisterSubtitle);
+        tvSecuritySection = findViewById(R.id.tvSecuritySection);
 
         // Underline the sign in link
         tvSignIn.setPaintFlags(tvSignIn.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
@@ -105,8 +116,13 @@ public class RegisterActivity extends AppCompatActivity {
 
         apiService = ApiClient.getAuthRetrofitInstance().create(ApiService.class);
 
+        googleIdToken = getIntent().getStringExtra(EXTRA_GOOGLE_ID_TOKEN);
+        if (googleIdToken != null && !googleIdToken.isBlank()) {
+            applyGoogleEnrollment(getIntent().getStringExtra(EXTRA_GOOGLE_EMAIL),
+                    getIntent().getStringExtra(EXTRA_GOOGLE_NAME));
+        }
+
         String googleClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID;
-        GoogleSignInClient googleSignInClient = null;
         if (googleClientId != null && !googleClientId.isBlank()) {
             GoogleSignInOptions googleOptions = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
                     .requestEmail()
@@ -114,16 +130,17 @@ public class RegisterActivity extends AppCompatActivity {
                     .build();
             googleSignInClient = GoogleSignIn.getClient(this, googleOptions);
         }
-        GoogleSignInClient finalGoogleSignInClient = googleSignInClient;
         ActivityResultLauncher<Intent> googleRegisterLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), result -> {
                     if (result.getResultCode() != RESULT_OK || result.getData() == null) return;
                     try {
                         Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(result.getData());
                         GoogleSignInAccount account = task.getResult(ApiException.class);
-                        if (account.getEmail() != null) etEmail.setText(account.getEmail());
-                        if (account.getDisplayName() != null) etOwnerName.setText(account.getDisplayName());
-                        Toast.makeText(this, "Owner details filled. Complete the business details and create a password.", Toast.LENGTH_LONG).show();
+                        if (account.getIdToken() == null || account.getIdToken().isBlank()) {
+                            Toast.makeText(this, "Google did not return a sign-in token. Check the OAuth setup.", Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        checkGoogleAccount(account);
                     } catch (ApiException ex) {
                         Toast.makeText(this, "Google sign-in was cancelled or could not be completed.", Toast.LENGTH_LONG).show();
                     }
@@ -132,10 +149,10 @@ public class RegisterActivity extends AppCompatActivity {
         btnRegister.setOnClickListener(v -> handleRegistration());
         if (btnGoogleRegisterComingSoon != null) {
             btnGoogleRegisterComingSoon.setOnClickListener(v -> {
-                if (finalGoogleSignInClient == null) {
+                if (googleSignInClient == null) {
                     Toast.makeText(this, "Google sign-in needs the SBMS OAuth client ID to be configured.", Toast.LENGTH_LONG).show();
                 } else {
-                    googleRegisterLauncher.launch(finalGoogleSignInClient.getSignInIntent());
+                    googleRegisterLauncher.launch(googleSignInClient.getSignInIntent());
                 }
             });
         }
@@ -171,7 +188,8 @@ public class RegisterActivity extends AppCompatActivity {
         String password = etPassword.getText().toString().trim();
         String confirmPassword = etConfirmPassword.getText().toString().trim();
 
-        if (!validateForm(businessName, ownerName, email, phone, category, location, password, confirmPassword))
+        if (!validateForm(businessName, ownerName, email, phone, category, location, password, confirmPassword,
+                googleIdToken != null && !googleIdToken.isBlank()))
             return;
 
         progressBar.setVisibility(View.VISIBLE);
@@ -187,7 +205,11 @@ public class RegisterActivity extends AppCompatActivity {
         // Fixed: Backend expects raw password in passwordHash field, it will hash it
         business.setPasswordHash(password);
 
-        apiService.registerBusiness(business).enqueue(new Callback<Business>() {
+        Call<Business> registrationCall = googleIdToken != null && !googleIdToken.isBlank()
+                ? apiService.registerWithGoogle(new GoogleBusinessRegistrationRequest(
+                        googleIdToken, businessName, phone, category, location))
+                : apiService.registerBusiness(business);
+        registrationCall.enqueue(new Callback<Business>() {
             @Override
             public void onResponse(Call<Business> call, Response<Business> response) {
                 progressBar.setVisibility(View.GONE);
@@ -195,33 +217,8 @@ public class RegisterActivity extends AppCompatActivity {
 
                 if (response.isSuccessful() && response.body() != null) {
                     Business registeredBusiness = response.body();
-                    PreferencesManager preferencesManager = new PreferencesManager(RegisterActivity.this);
-                    preferencesManager.clearSubshopSession();
-
-                    // Store user data in SharedPreferences
-                    SharedPreferences prefs = getSharedPreferences("user_prefs", MODE_PRIVATE);
-                    SharedPreferences.Editor editor = prefs.edit();
-                    editor.putLong("business_id", registeredBusiness.getId());
-                    editor.putString("business_name", registeredBusiness.getBusinessName());
-                    editor.putString("owner_name", registeredBusiness.getOwnerName());
-                    editor.putString("email", registeredBusiness.getEmail());
-                    editor.putString("phone", registeredBusiness.getPhone());
-                    editor.putString("business_category", registeredBusiness.getBusinessCategory());
-                    editor.putString("location", registeredBusiness.getLocation());
-                    SecureTokenStore.setToken("owner", registeredBusiness.getAccessToken());
-                    editor.putBoolean("is_logged_in", true);
-                    editor.apply();
-
                     Toast.makeText(RegisterActivity.this, "Registration successful!", Toast.LENGTH_LONG).show();
-
-                    // Pass user data (including id) to DashboardActivity
-                    Intent intent = new Intent(RegisterActivity.this, DashboardActivity.class);
-                    intent.putExtra("business_id", registeredBusiness.getId());
-                    intent.putExtra("business_name", registeredBusiness.getBusinessName());
-                    intent.putExtra("owner_name", registeredBusiness.getOwnerName());
-                    intent.putExtra("email", registeredBusiness.getEmail());
-                    startActivity(intent);
-                    finish();
+                    openBusinessSession(registeredBusiness);
                 } else {
                     // Better error handling
                     String errorMsg = "Registration failed";
@@ -247,7 +244,7 @@ public class RegisterActivity extends AppCompatActivity {
 
     private boolean validateForm(String businessName, String ownerName, String email,
                                  String phone, String category, String location,
-                                 String password, String confirmPassword) {
+                                 String password, String confirmPassword, boolean googleRegistration) {
         boolean isValid = true;
 
         if (TextUtils.isEmpty(businessName)) { tilBusinessName.setError("Required"); isValid=false; }
@@ -256,11 +253,74 @@ public class RegisterActivity extends AppCompatActivity {
         if (TextUtils.isEmpty(phone)) { tilPhone.setError("Required"); isValid=false; }
         if (TextUtils.isEmpty(category)) { tilCategory.setError("Required"); isValid=false; }
         if (TextUtils.isEmpty(location)) { tilLocation.setError("Required"); isValid=false; }
-        if (TextUtils.isEmpty(password) || password.length() < 6) { tilPassword.setError("Min 6 characters"); isValid=false; }
-        if (!password.equals(confirmPassword)) { tilConfirmPassword.setError("Passwords must match"); isValid=false; }
+        if (!googleRegistration && (TextUtils.isEmpty(password) || password.length() < 6)) { tilPassword.setError("Min 6 characters"); isValid=false; }
+        if (!googleRegistration && !password.equals(confirmPassword)) { tilConfirmPassword.setError("Passwords must match"); isValid=false; }
         if (!cbTerms.isChecked()) { Toast.makeText(this,"Please accept terms and conditions",Toast.LENGTH_SHORT).show(); isValid=false; }
 
         return isValid;
+    }
+
+    private void checkGoogleAccount(GoogleSignInAccount account) {
+        progressBar.setVisibility(View.VISIBLE);
+        apiService.loginWithGoogle(new GoogleLoginRequest(account.getIdToken())).enqueue(new Callback<Business>() {
+            @Override public void onResponse(Call<Business> call, Response<Business> response) {
+                progressBar.setVisibility(View.GONE);
+                if (response.isSuccessful() && response.body() != null) {
+                    openBusinessSession(response.body());
+                } else if (response.code() == 404) {
+                    googleIdToken = account.getIdToken();
+                    applyGoogleEnrollment(account.getEmail(), account.getDisplayName());
+                } else {
+                    Toast.makeText(RegisterActivity.this, "Google sign-in could not be verified. Try again.", Toast.LENGTH_LONG).show();
+                }
+            }
+            @Override public void onFailure(Call<Business> call, Throwable error) {
+                progressBar.setVisibility(View.GONE);
+                Toast.makeText(RegisterActivity.this, "Could not reach SBMS. Check your connection and try again.", Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void applyGoogleEnrollment(String email, String ownerName) {
+        if (email != null) {
+            etEmail.setText(email);
+            etEmail.setEnabled(false);
+        }
+        if (ownerName != null) etOwnerName.setText(ownerName);
+        tilPassword.setVisibility(View.GONE);
+        tilConfirmPassword.setVisibility(View.GONE);
+        tvSecuritySection.setVisibility(View.GONE);
+        btnGoogleRegisterComingSoon.setVisibility(View.GONE);
+        tvRegisterTitle.setText("Set up your business");
+        tvRegisterSubtitle.setText("Your Google account is verified. Add your business details to get started.");
+        btnRegister.setText("Create business account");
+    }
+
+    private void openBusinessSession(Business business) {
+        if (business == null || business.getId() == null || business.getAccessToken() == null
+                || business.getAccessToken().isBlank()) {
+            Toast.makeText(this, "SBMS did not return a valid session. Please try again.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        new PreferencesManager(this).clearSubshopSession();
+        SharedPreferences.Editor editor = getSharedPreferences("user_prefs", MODE_PRIVATE).edit();
+        editor.putLong("business_id", business.getId())
+                .putString("business_name", business.getBusinessName())
+                .putString("owner_name", business.getOwnerName())
+                .putString("email", business.getEmail())
+                .putString("phone", business.getPhone())
+                .putString("business_category", business.getBusinessCategory())
+                .putString("location", business.getLocation())
+                .putBoolean("is_logged_in", true)
+                .apply();
+        SecureTokenStore.setToken("owner", business.getAccessToken());
+        Intent intent = new Intent(this, DashboardActivity.class);
+        intent.putExtra("business_id", business.getId());
+        intent.putExtra("business_name", business.getBusinessName());
+        intent.putExtra("owner_name", business.getOwnerName());
+        intent.putExtra("email", business.getEmail());
+        startActivity(intent);
+        finish();
     }
 
     private void clearErrors() {

@@ -106,7 +106,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST,
-                                "/api/auth/register", "/api/auth/login", "/api/auth/google",
+                                "/api/auth/register", "/api/auth/login", "/api/auth/google", "/api/auth/google/register",
                                 "/api/subshops/login", "/api/orders", "/payments/mpesa/stk-push").permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/auth/health", "/api/orders/track", "/order", "/shop",

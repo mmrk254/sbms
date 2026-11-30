@@ -133,7 +133,8 @@ public class BusinessScopeFilter extends OncePerRequestFilter {
         String path = request.getRequestURI().substring(request.getContextPath().length());
         if ("/order".equals(path) || "/shop".equals(path) || path.startsWith("/api/public/")) return true;
         if ("/api/auth/register".equals(path) || "/api/auth/login".equals(path)
-                || "/api/auth/google".equals(path) || "/api/auth/health".equals(path)
+                || "/api/auth/google".equals(path) || "/api/auth/google/register".equals(path)
+                || "/api/auth/health".equals(path)
                 || "/api/subshops/login".equals(path) || "/api/orders".equals(path)
                 || "/api/orders/track".equals(path) || "/payments/mpesa/callback".equals(path)
                 || "/payments/mpesa/stk-push".equals(path)) return true;
