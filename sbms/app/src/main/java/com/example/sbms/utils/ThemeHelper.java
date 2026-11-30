@@ -16,19 +16,7 @@ public class ThemeHelper {
      * @param theme Theme string ("light", "dark", or "system")
      */
     public static void applyTheme(String theme) {
-        if (theme == null) theme = THEME_LIGHT;
-        switch (theme) {
-            case THEME_DARK:
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
-                break;
-            case THEME_SYSTEM:
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
-                break;
-            case THEME_LIGHT:
-            default:
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
-                break;
-        }
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
     }
 
     /**
@@ -48,8 +36,7 @@ public class ThemeHelper {
      * @return true if dark mode, false otherwise
      */
     public static boolean isDarkMode(Context context) {
-        PreferencesManager prefs = new PreferencesManager(context);
-        return prefs.isDarkMode();
+        return false;
     }
 
     /**
@@ -58,9 +45,7 @@ public class ThemeHelper {
      * @param context Context to save preference
      */
     public static void toggleTheme(Context context) {
-        PreferencesManager prefs = new PreferencesManager(context);
-        String newTheme = THEME_DARK.equals(prefs.getTheme()) ? THEME_LIGHT : THEME_DARK;
-        prefs.setTheme(newTheme);
-        applyTheme(newTheme);
+        new PreferencesManager(context).setTheme(THEME_LIGHT);
+        applyTheme(THEME_LIGHT);
     }
 }

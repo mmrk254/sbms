@@ -5,7 +5,6 @@ import android.app.Application;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewGroup.LayoutParams;
 
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
@@ -13,6 +12,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.work.Constraints;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.ExistingWorkPolicy;
@@ -86,7 +86,11 @@ public class SbmsApplication extends Application {
         if (root == null) return;
 
         WindowCompat.setDecorFitsSystemWindows(activity.getWindow(), false);
-        activity.getWindow().setStatusBarColor(ContextCompat.getColor(activity, R.color.primary_purple_dark));
+        activity.getWindow().setStatusBarColor(ContextCompat.getColor(activity, android.R.color.white));
+        activity.getWindow().setNavigationBarColor(ContextCompat.getColor(activity, android.R.color.white));
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(activity.getWindow(), activity.getWindow().getDecorView());
+        bars.setAppearanceLightStatusBars(true);
+        bars.setAppearanceLightNavigationBars(true);
 
         Toolbar toolbar = root.findViewById(R.id.toolbar);
         if (toolbar != null) {
@@ -97,11 +101,6 @@ public class SbmsApplication extends Application {
         final int rootPaddingTop = root.getPaddingTop();
         final int rootPaddingRight = root.getPaddingRight();
         final int rootPaddingBottom = root.getPaddingBottom();
-        final int toolbarPaddingTop = toolbar != null ? toolbar.getPaddingTop() : 0;
-        final int toolbarHeight = toolbar != null && toolbar.getLayoutParams() != null
-                ? toolbar.getLayoutParams().height
-                : LayoutParams.WRAP_CONTENT;
-
         ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
             Insets safeInsets = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
@@ -109,26 +108,10 @@ public class SbmsApplication extends Application {
 
             root.setPadding(
                     rootPaddingLeft + safeInsets.left,
-                    rootPaddingTop + (toolbar == null ? safeInsets.top : 0),
+                    rootPaddingTop + safeInsets.top,
                     rootPaddingRight + safeInsets.right,
                     rootPaddingBottom + safeInsets.bottom
             );
-
-            if (toolbar != null) {
-                toolbar.setPadding(
-                        toolbar.getPaddingLeft(),
-                        toolbarPaddingTop + safeInsets.top,
-                        toolbar.getPaddingRight(),
-                        toolbar.getPaddingBottom()
-                );
-
-                LayoutParams params = toolbar.getLayoutParams();
-                if (params != null && toolbarHeight > 0) {
-                    params.height = toolbarHeight + safeInsets.top;
-                    toolbar.setLayoutParams(params);
-                }
-            }
-
             return insets;
         });
         ViewCompat.requestApplyInsets(root);

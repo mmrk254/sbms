@@ -297,8 +297,8 @@ public class DashboardActivity extends AppCompatActivity implements NavigationVi
 
         // Load previously saved logo from SharedPreferences
         loadNavLogo();
-
-        // Logo upload disabled: now we show generated initials + color.
+        if (navHeaderLogo != null) navHeaderLogo.setOnClickListener(v -> openLogoPicker());
+        loadRemoteBusinessLogo();
     }
 
     private void openLogoPicker() {
@@ -322,7 +322,25 @@ public class DashboardActivity extends AppCompatActivity implements NavigationVi
                 }
                 // Persist URI so it survives restarts
                 prefsManager.setLogoUri(logoUri.toString());
-                applyLogoToImageView(navHeaderLogo, logoUri);
+                try {
+                    String encoded = com.example.sbms.utils.BusinessLogoUtil.encodeImage(this, logoUri);
+                    prefsManager.setBusinessLogoBase64(encoded);
+                    Bitmap logo = com.example.sbms.utils.BusinessLogoUtil.decodeBitmap(encoded);
+                    if (navHeaderLogo != null && logo != null) navHeaderLogo.setImageBitmap(logo);
+                    java.util.Map<String, String> body = new java.util.HashMap<>();
+                    body.put("contentType", "image/jpeg");
+                    body.put("logoBase64", encoded);
+                    apiService.saveBusinessLogo(businessId, body).enqueue(new Callback<java.util.Map<String, String>>() {
+                        @Override public void onResponse(Call<java.util.Map<String, String>> call, Response<java.util.Map<String, String>> response) {
+                            if (!response.isSuccessful()) Toast.makeText(DashboardActivity.this, "Logo is saved on this phone but could not be synced", Toast.LENGTH_LONG).show();
+                        }
+                        @Override public void onFailure(Call<java.util.Map<String, String>> call, Throwable error) {
+                            Toast.makeText(DashboardActivity.this, "Logo is saved on this phone. Connect to sync it across devices.", Toast.LENGTH_LONG).show();
+                        }
+                    });
+                } catch (Exception error) {
+                    Toast.makeText(this, "Could not open that image. Choose a smaller JPG, PNG, or WebP logo.", Toast.LENGTH_LONG).show();
+                }
             }
         }
     }
@@ -418,13 +436,30 @@ public class DashboardActivity extends AppCompatActivity implements NavigationVi
         String initials = getInitials(name);
         int start = prefsManager.getLogoColorStart();
         int end = prefsManager.getLogoColorEnd();
-        navHeaderLogo.setImageBitmap(buildInitialsBitmap(180, initials, start, end));
+        Bitmap logo = com.example.sbms.utils.BusinessLogoUtil.decodeBitmap(prefsManager.getBusinessLogoBase64());
+        navHeaderLogo.setImageBitmap(logo != null ? logo : buildInitialsBitmap(180, initials, start, end));
         navHeaderLogo.setPadding(0, 0, 0, 0);
         navHeaderLogo.clearColorFilter();
     }
 
     private void applyLogoToImageView(ImageView iv, Uri uri) {
-        // Upload logos are disabled. Keep method for compatibility.
+        if (iv == null || uri == null) return;
+        try { iv.setImageURI(uri); } catch (Exception ignored) { }
+    }
+
+    private void loadRemoteBusinessLogo() {
+        if (businessId <= 0 || apiService == null) return;
+        apiService.getBusinessLogo(businessId).enqueue(new Callback<java.util.Map<String, String>>() {
+            @Override public void onResponse(Call<java.util.Map<String, String>> call, Response<java.util.Map<String, String>> response) {
+                if (!response.isSuccessful() || response.body() == null) return;
+                String encoded = response.body().get("logoBase64");
+                if (encoded == null || encoded.isBlank()) return;
+                prefsManager.setBusinessLogoBase64(encoded);
+                Bitmap logo = com.example.sbms.utils.BusinessLogoUtil.decodeBitmap(encoded);
+                if (logo != null && navHeaderLogo != null) navHeaderLogo.setImageBitmap(logo);
+            }
+            @Override public void onFailure(Call<java.util.Map<String, String>> call, Throwable error) { }
+        });
     }
 
     private String getInitials(String name) {
@@ -1156,13 +1191,11 @@ public class DashboardActivity extends AppCompatActivity implements NavigationVi
             intent.putExtra("business_id", businessId);
             startActivity(intent);
         } else if (id == R.id.nav_logout) {
-            String logoUriToKeep = prefsManager.getLogoUri();
             String themeToKeep = prefsManager.getTheme();
             String languageToKeep = prefsManager.getLanguage();
             prefsManager.clearAll();
             if (themeToKeep != null) prefsManager.setTheme(themeToKeep);
             if (languageToKeep != null) prefsManager.setLanguage(languageToKeep);
-            if (logoUriToKeep != null && !logoUriToKeep.isEmpty()) prefsManager.setLogoUri(logoUriToKeep);
             Toast.makeText(this, "Logging out...", Toast.LENGTH_SHORT).show();
             Intent intent = new Intent(this, MainActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

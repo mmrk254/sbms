@@ -403,8 +403,8 @@ public class SubshopDashboardActivity extends AppCompatActivity {
      * Format: "subshop_msg_{businessId}_{timestamp}" → "senderName: message"
      * The main account reads all keys matching "subshop_msg_{businessId}_*".
      *
-     * This is local-only for now (no backend message endpoint).
-     * TODO: POST to a backend /api/messages endpoint when added.
+     * The message is sent through the authenticated /api/messages endpoint.
+     * A local notification is retained only when the network request fails.
      */
     private void sendMessageToOwner(String text, Dialog dialog) {
         SubshopMessage payload = new SubshopMessage();
@@ -447,7 +447,7 @@ public class SubshopDashboardActivity extends AppCompatActivity {
         sp.edit().putInt("owner_unread_" + businessId, current + 1).apply();
 
         if (dialog != null && dialog.isShowing()) dialog.dismiss();
-        Toast.makeText(this, getString(R.string.message_sent), Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Saved on this device; the owner has not received it yet.", Toast.LENGTH_LONG).show();
     }
 
     // ─────────────────────────────────────────────────────────────

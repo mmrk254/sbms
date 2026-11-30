@@ -7,6 +7,8 @@ import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Shader;
+import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.MenuItem;
@@ -39,6 +41,7 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 public class SettingsActivity extends AppCompatActivity {
+    private static final int PICK_BUSINESS_LOGO = 1802;
 
     // Profile / logo
     private ImageView ivSettingsLogo;
@@ -94,6 +97,7 @@ public class SettingsActivity extends AppCompatActivity {
         initViews();
         populateCurrentValues();
         setupListeners();
+        loadBusinessLogo();
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -130,6 +134,9 @@ public class SettingsActivity extends AppCompatActivity {
         rbLight    = findViewById(R.id.rbLight);
         rbDark     = findViewById(R.id.rbDark);
         rbSystem   = findViewById(R.id.rbSystem);   // "Follow system" option
+        if (rbDark != null) rbDark.setVisibility(android.view.View.GONE);
+        if (rbSystem != null) rbSystem.setVisibility(android.view.View.GONE);
+        if (rgTheme != null) rgTheme.setVisibility(android.view.View.GONE);
 
         btnLogout        = findViewById(R.id.btnLogout);
         btnDeleteAccount = findViewById(R.id.btnDeleteAccount);
@@ -142,7 +149,11 @@ public class SettingsActivity extends AppCompatActivity {
     private void populateCurrentValues() {
         // Business name
         String name = prefsManager.getBusinessName();
-        if (ivSettingsLogo != null) applyInitialsLogo(name);
+        if (ivSettingsLogo != null) {
+            Bitmap logo = com.example.sbms.utils.BusinessLogoUtil.decodeBitmap(prefsManager.getBusinessLogoBase64());
+            if (logo != null) ivSettingsLogo.setImageBitmap(logo); else applyInitialsLogo(name);
+            ivSettingsLogo.setOnClickListener(v -> pickBusinessLogo());
+        }
         if (tvSettingsBusinessName != null) tvSettingsBusinessName.setText(name);
         if (etBusinessName != null)         etBusinessName.setText(name);
         if (etBusinessCategory != null)     etBusinessCategory.setText(prefsManager.getBusinessCategory());
@@ -155,17 +166,8 @@ public class SettingsActivity extends AppCompatActivity {
         }
 
         // Theme radio — reflects currently saved preference
-        switch (prefsManager.getTheme()) {
-            case ThemeHelper.THEME_DARK:
-                if (rbDark   != null) rbDark.setChecked(true);
-                break;
-            case ThemeHelper.THEME_SYSTEM:
-                if (rbSystem != null) rbSystem.setChecked(true);
-                break;
-            default: // light
-                if (rbLight  != null) rbLight.setChecked(true);
-                break;
-        }
+        prefsManager.setTheme(ThemeHelper.THEME_LIGHT);
+        if (rbLight != null) rbLight.setChecked(true);
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -182,21 +184,7 @@ public class SettingsActivity extends AppCompatActivity {
         // Change password
         if (btnUpdatePassword != null) btnUpdatePassword.setOnClickListener(v -> changePassword());
 
-        // ── Theme radio ────────────────────────────────────────────
-        // Save immediately and call recreate() so the change applies
-        // to the current screen without needing to restart the app.
-        if (rgTheme != null) {
-            rgTheme.setOnCheckedChangeListener((group, checkedId) -> {
-                String newTheme;
-                if      (checkedId == R.id.rbDark)   newTheme = ThemeHelper.THEME_DARK;
-                else if (checkedId == R.id.rbSystem)  newTheme = ThemeHelper.THEME_SYSTEM;
-                else                                  newTheme = ThemeHelper.THEME_LIGHT;
-
-                prefsManager.setTheme(newTheme);
-                ThemeHelper.applyTheme(newTheme);
-                recreate(); // ← this is what was missing; applies theme instantly
-            });
-        }
+        ThemeHelper.applyTheme(ThemeHelper.THEME_LIGHT);
 
         // Language radio
         if (rgLanguage != null) {
@@ -392,18 +380,75 @@ public class SettingsActivity extends AppCompatActivity {
                 .show();
     }
 
+    private void pickBusinessLogo() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("image/*");
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        startActivityForResult(intent, PICK_BUSINESS_LOGO);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != PICK_BUSINESS_LOGO || resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        Uri uri = data.getData();
+        try {
+            getContentResolver().takePersistableUriPermission(uri, data.getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            String encoded = com.example.sbms.utils.BusinessLogoUtil.encodeImage(this, uri);
+            prefsManager.setLogoUri(uri.toString());
+            prefsManager.setBusinessLogoBase64(encoded);
+            Bitmap logo = com.example.sbms.utils.BusinessLogoUtil.decodeBitmap(encoded);
+            if (ivSettingsLogo != null && logo != null) ivSettingsLogo.setImageBitmap(logo);
+            persistBusinessLogo(encoded);
+        } catch (Exception error) {
+            Toast.makeText(this, "The image could not be used. Choose a smaller JPG, PNG, or WebP logo.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void loadBusinessLogo() {
+        if (businessId <= 0) return;
+        apiService.getBusinessLogo(businessId).enqueue(new Callback<Map<String, String>>() {
+            @Override public void onResponse(Call<Map<String, String>> call, Response<Map<String, String>> response) {
+                if (!response.isSuccessful() || response.body() == null) return;
+                String encoded = response.body().get("logoBase64");
+                if (encoded == null || encoded.isBlank()) return;
+                prefsManager.setBusinessLogoBase64(encoded);
+                Bitmap bitmap = com.example.sbms.utils.BusinessLogoUtil.decodeBitmap(encoded);
+                if (bitmap != null && ivSettingsLogo != null) ivSettingsLogo.setImageBitmap(bitmap);
+            }
+            @Override public void onFailure(Call<Map<String, String>> call, Throwable error) { }
+        });
+    }
+
+    private void persistBusinessLogo(String encoded) {
+        Map<String, String> body = new HashMap<>();
+        body.put("contentType", "image/jpeg");
+        body.put("logoBase64", encoded);
+        apiService.saveBusinessLogo(businessId, body).enqueue(new Callback<Map<String, String>>() {
+            @Override public void onResponse(Call<Map<String, String>> call, Response<Map<String, String>> response) {
+                if (response.isSuccessful()) {
+                    Toast.makeText(SettingsActivity.this, "Business logo saved for receipts and reports", Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(SettingsActivity.this, "Logo saved on this phone, but could not be synced to the account", Toast.LENGTH_LONG).show();
+                }
+            }
+            @Override public void onFailure(Call<Map<String, String>> call, Throwable error) {
+                Toast.makeText(SettingsActivity.this, "Logo saved on this phone. Connect to the internet to sync it to the account.", Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
     // ──────────────────────────────────────────────────────────────
     //  Logout & Delete
     // ──────────────────────────────────────────────────────────────
 
     private void logout() {
-        String logoUriToKeep = prefsManager.getLogoUri();
         String themeToKeep = prefsManager.getTheme();
         String languageToKeep = prefsManager.getLanguage();
         prefsManager.clearAll();
         if (themeToKeep != null) prefsManager.setTheme(themeToKeep);
         if (languageToKeep != null) prefsManager.setLanguage(languageToKeep);
-        if (logoUriToKeep != null && !logoUriToKeep.isEmpty()) prefsManager.setLogoUri(logoUriToKeep);
         Toast.makeText(this, getString(R.string.logged_out), Toast.LENGTH_SHORT).show();
         Intent intent = new Intent(this, MainActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

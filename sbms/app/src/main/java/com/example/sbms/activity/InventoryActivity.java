@@ -839,7 +839,27 @@ public class InventoryActivity extends AppCompatActivity implements InventoryAda
         Paint body = new Paint(Paint.ANTI_ALIAS_FLAG);
         body.setColor(0xFF333333);
         body.setTextSize(44f);
-        int y = 120;
+        int y = 130;
+        Bitmap logo = com.example.sbms.utils.BusinessLogoUtil.decodeBitmap(prefsManager.getBusinessLogoBase64());
+        if (logo != null) {
+            Bitmap scaled = Bitmap.createScaledBitmap(logo, 96, 96, true);
+            canvas.drawBitmap(scaled, 40, 28, null);
+            scaled.recycle();
+            logo.recycle();
+            String businessName = prefsManager.getBusinessName();
+            if (businessName != null && !businessName.trim().isEmpty()) {
+                title.setTextSize(48f);
+                canvas.drawText(businessName.trim(), 160, 88, title);
+            }
+            y = 190;
+        } else {
+            String businessName = prefsManager.getBusinessName();
+            if (businessName != null && !businessName.trim().isEmpty()) {
+                title.setTextSize(48f);
+                canvas.drawText(businessName.trim(), 40, 72, title);
+                y = 145;
+            }
+        }
         canvas.drawText("Sale Receipt", 40, y, title);
         y += 100;
         canvas.drawText("Customer: " + customer, 40, y, body); y += 70;

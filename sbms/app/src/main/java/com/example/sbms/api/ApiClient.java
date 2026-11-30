@@ -5,6 +5,7 @@ import com.example.sbms.utils.SecureTokenStore;
 
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
+import java.util.concurrent.TimeUnit;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
@@ -34,6 +35,12 @@ public final class ApiClient {
                     }
                     return chain.proceed(request.build());
                 })
+                // Render's free demo instance sleeps after 15 minutes without traffic.
+                // Give the cold start enough time to wake before Retrofit reports failure.
+                .connectTimeout(30, TimeUnit.SECONDS)
+                .readTimeout(100, TimeUnit.SECONDS)
+                .writeTimeout(30, TimeUnit.SECONDS)
+                .callTimeout(120, TimeUnit.SECONDS)
                 .build();
     }
 
@@ -53,7 +60,12 @@ public final class ApiClient {
             authRetrofit = new Retrofit.Builder()
                     .baseUrl(getBaseUrl() + "api/auth/")
                     // Authentication requests must not inherit a possibly expired saved session.
-                    .client(new OkHttpClient.Builder().build())
+                    .client(new OkHttpClient.Builder()
+                            .connectTimeout(30, TimeUnit.SECONDS)
+                            .readTimeout(100, TimeUnit.SECONDS)
+                            .writeTimeout(30, TimeUnit.SECONDS)
+                            .callTimeout(120, TimeUnit.SECONDS)
+                            .build())
                     .addConverterFactory(GsonConverterFactory.create())
                     .build();
         }

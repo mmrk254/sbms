@@ -204,6 +204,15 @@ public interface ApiService {
     @GET("api/auth/business/{id}")
     Call<Business> getBusinessById(@Path("id") Long id);
 
+    @GET("api/auth/business/{id}/logo")
+    Call<Map<String, String>> getBusinessLogo(@Path("id") Long id);
+
+    @PUT("api/auth/business/{id}/logo")
+    Call<Map<String, String>> saveBusinessLogo(@Path("id") Long id, @Body Map<String, String> body);
+
+    @DELETE("api/auth/business/{id}/logo")
+    Call<Void> deleteBusinessLogo(@Path("id") Long id);
+
     @PUT("api/auth/business/{id}/name")
     Call<Map<String, Object>> updateBusinessName(@Path("id") Long id,
                                                  @Body Map<String, String> request);

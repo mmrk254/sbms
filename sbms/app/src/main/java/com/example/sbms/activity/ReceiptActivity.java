@@ -11,6 +11,7 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -28,6 +29,7 @@ public class ReceiptActivity extends AppCompatActivity {
 
     private TextView tvTitle, tvProduct, tvCustomer, tvQuantity, tvAmount, tvCategory, tvTimestamp;
     private Button btnSave;
+    private ImageView ivBusinessLogo;
     private View receiptCard;
 
     @Override
@@ -50,9 +52,37 @@ public class ReceiptActivity extends AppCompatActivity {
         tvTimestamp = findViewById(R.id.tv_timestamp);
         btnSave = findViewById(R.id.btn_save_pdf);
         receiptCard = findViewById(R.id.card_receipt);
+        ivBusinessLogo = findViewById(R.id.iv_business_logo);
+        com.example.sbms.utils.PreferencesManager preferences =
+                new com.example.sbms.utils.PreferencesManager(this);
+        Bitmap logo = com.example.sbms.utils.BusinessLogoUtil.decodeBitmap(preferences.getBusinessLogoBase64());
+        if (logo != null) {
+            ivBusinessLogo.setImageBitmap(logo);
+            ivBusinessLogo.setVisibility(View.VISIBLE);
+        } else if (preferences.getBusinessId() > 0) {
+            com.example.sbms.api.ApiService api = com.example.sbms.api.ApiClient.getRetrofitInstance()
+                    .create(com.example.sbms.api.ApiService.class);
+            api.getBusinessLogo(preferences.getBusinessId()).enqueue(
+                    new retrofit2.Callback<java.util.Map<String, String>>() {
+                        @Override public void onResponse(retrofit2.Call<java.util.Map<String, String>> call,
+                                                         retrofit2.Response<java.util.Map<String, String>> response) {
+                            if (!response.isSuccessful() || response.body() == null) return;
+                            String encoded = response.body().get("logoBase64");
+                            if (encoded == null || encoded.isBlank()) return;
+                            preferences.setBusinessLogoBase64(encoded);
+                            Bitmap remoteLogo = com.example.sbms.utils.BusinessLogoUtil.decodeBitmap(encoded);
+                            if (remoteLogo != null) {
+                                ivBusinessLogo.setImageBitmap(remoteLogo);
+                                ivBusinessLogo.setVisibility(View.VISIBLE);
+                            }
+                        }
+                        @Override public void onFailure(retrofit2.Call<java.util.Map<String, String>> call, Throwable error) { }
+                    });
+        }
     }
 
     private void populateFromIntent() {
+        String businessName = new com.example.sbms.utils.PreferencesManager(this).getBusinessName();
         String productName = getIntent().getStringExtra("product_name");
         String customerName = getIntent().getStringExtra("customer_name");
         int quantity = getIntent().getIntExtra("quantity", 0);
@@ -60,7 +90,8 @@ public class ReceiptActivity extends AppCompatActivity {
         String category = getIntent().getStringExtra("category");
         String timestamp = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(new Date());
 
-        tvTitle.setText("Sale Receipt");
+        tvTitle.setText(businessName == null || businessName.trim().isEmpty()
+                ? "Sale Receipt" : businessName.trim() + "\nSale Receipt");
         tvProduct.setText("Product: " + productName);
         tvCustomer.setText("Customer: " + customerName);
         tvQuantity.setText("Quantity: " + quantity);

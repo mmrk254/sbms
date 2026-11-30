@@ -149,10 +149,53 @@ public class SalesActivity extends AppCompatActivity {
             loadSalesFromApi();
             return true;
         } else if (id == R.id.action_export) {
-            Toast.makeText(this, "Export feature coming soon!", Toast.LENGTH_SHORT).show();
+            shareSalesCsv();
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void shareSalesCsv() {
+        List<SaleRecord> salesToExport = getFilteredSales();
+        if (salesToExport.isEmpty()) {
+            Toast.makeText(this, "There are no sales in the selected period", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        StringBuilder csv = new StringBuilder("Sale ID,Product,Customer,Quantity,Amount KES,Payment Method,Reference,Date\n");
+        java.text.SimpleDateFormat dateFormat = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault());
+        for (SaleRecord sale : salesToExport) {
+            csv.append(csvCell(String.valueOf(sale.getId()))).append(',')
+                    .append(csvCell(sale.getProductName())).append(',')
+                    .append(csvCell(sale.getCustomerName())).append(',')
+                    .append(csvCell(String.valueOf(sale.getQuantity() == null ? 0 : sale.getQuantity()))).append(',')
+                    .append(csvCell(String.format(java.util.Locale.US, "%.2f", sale.getAmountPaidKes()))).append(',')
+                    .append(csvCell(sale.getPaymentMethod())).append(',')
+                    .append(csvCell(sale.getReferenceNumber())).append(',')
+                    .append(csvCell(sale.getTimestampMillis() == null ? "" : dateFormat.format(sale.getTimestampMillis())))
+                    .append('\n');
+        }
+        try {
+            java.io.File exportDir = new java.io.File(getCacheDir(), "exports");
+            if (!exportDir.exists() && !exportDir.mkdirs()) throw new java.io.IOException("Could not create export folder");
+            java.io.File file = new java.io.File(exportDir, "sbms_sales_" + System.currentTimeMillis() + ".csv");
+            try (java.io.FileOutputStream output = new java.io.FileOutputStream(file)) {
+                output.write(csv.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+            android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(
+                    this, getPackageName() + ".fileprovider", file);
+            Intent share = new Intent(Intent.ACTION_SEND);
+            share.setType("text/csv");
+            share.putExtra(Intent.EXTRA_STREAM, uri);
+            share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(share, "Share sales export"));
+        } catch (Exception error) {
+            Toast.makeText(this, "Could not prepare the sales export", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private String csvCell(String value) {
+        if (value == null) value = "";
+        return "\"" + value.replace("\"", "\"\"") + "\"";
     }
 
     // ✅ Load sales from API
@@ -287,39 +330,18 @@ public class SalesActivity extends AppCompatActivity {
 
     // ✅ Filter sales by date
     private void filterAndDisplaySales() {
-        List<SaleRecord> filtered = new ArrayList<>();
+        List<SaleRecord> filtered = getFilteredSales();
         if (selectedFilterMode == FILTER_TODAY) {
-            Calendar c = Calendar.getInstance();
-            c.set(Calendar.HOUR_OF_DAY, 0);
-            c.set(Calendar.MINUTE, 0);
-            c.set(Calendar.SECOND, 0);
-            c.set(Calendar.MILLISECOND, 0);
-            long start = c.getTimeInMillis();
-            long end = start + 24L * 60 * 60 * 1000;
-
-            for (SaleRecord s : allSales) {
-                Long ts = s.getTimestampMillis();
-                if (ts != null && ts >= start && ts < end) {
-                    filtered.add(s);
-                }
-            }
             if (tvTimelineHint != null) {
                 tvTimelineHint.setText("Showing today's sales.");
             }
         } else if (selectedFilterMode == FILTER_TIMELINE && rangeStartMillis >= 0L && rangeEndMillis >= rangeStartMillis) {
-            for (SaleRecord s : allSales) {
-                Long ts = s.getTimestampMillis();
-                if (ts != null && ts >= rangeStartMillis && ts <= rangeEndMillis) {
-                    filtered.add(s);
-                }
-            }
             if (tvTimelineHint != null) {
                 java.text.SimpleDateFormat fmt = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault());
                 tvTimelineHint.setText("Showing sales from " + fmt.format(new java.util.Date(rangeStartMillis))
                         + " to " + fmt.format(new java.util.Date(rangeEndMillis)) + ".");
             }
         } else {
-            filtered.addAll(allSales);
             if (tvTimelineHint != null) {
                 tvTimelineHint.setText("Showing all-time sales.");
             }
@@ -328,6 +350,32 @@ public class SalesActivity extends AppCompatActivity {
         adapter.update(filtered);
         tvEmpty.setVisibility(filtered.isEmpty() ? View.VISIBLE : View.GONE);
         if (filtered.isEmpty()) tvEmpty.setText("No sales to show.");
+    }
+
+    private List<SaleRecord> getFilteredSales() {
+        List<SaleRecord> filtered = new ArrayList<>();
+        if (selectedFilterMode == FILTER_TODAY) {
+            Calendar calendar = Calendar.getInstance();
+            calendar.set(Calendar.HOUR_OF_DAY, 0);
+            calendar.set(Calendar.MINUTE, 0);
+            calendar.set(Calendar.SECOND, 0);
+            calendar.set(Calendar.MILLISECOND, 0);
+            long start = calendar.getTimeInMillis();
+            long end = start + 24L * 60 * 60 * 1000;
+            for (SaleRecord sale : allSales) {
+                Long timestamp = sale.getTimestampMillis();
+                if (timestamp != null && timestamp >= start && timestamp < end) filtered.add(sale);
+            }
+        } else if (selectedFilterMode == FILTER_TIMELINE
+                && rangeStartMillis >= 0L && rangeEndMillis >= rangeStartMillis) {
+            for (SaleRecord sale : allSales) {
+                Long timestamp = sale.getTimestampMillis();
+                if (timestamp != null && timestamp >= rangeStartMillis && timestamp <= rangeEndMillis) filtered.add(sale);
+            }
+        } else {
+            filtered.addAll(allSales);
+        }
+        return filtered;
     }
 
     private void pickDateTimeline() {

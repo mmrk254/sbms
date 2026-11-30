@@ -93,10 +93,28 @@ public class ProductDetailActivity extends AppCompatActivity {
         // Click on image to view full screen (optional feature)
         ivProductImage.setOnClickListener(v -> {
             if (currentProduct != null && currentProduct.getImagePath() != null) {
-                // You could implement a full-screen image viewer here
-                Toast.makeText(this, "Image viewer not implemented", Toast.LENGTH_SHORT).show();
+                showProductImage();
             }
         });
+    }
+
+    private void showProductImage() {
+        ImageView preview = new ImageView(this);
+        preview.setAdjustViewBounds(true);
+        preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        int padding = (int) (16 * getResources().getDisplayMetrics().density);
+        preview.setPadding(padding, padding, padding, padding);
+        String path = currentProduct.getImagePath();
+        if (path.startsWith("content://") || path.startsWith("file://")) {
+            Glide.with(this).load(android.net.Uri.parse(path)).into(preview);
+        } else {
+            Glide.with(this).load(path).into(preview);
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(currentProduct.getName())
+                .setView(preview)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     private void loadProductDetails() {

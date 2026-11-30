@@ -8,10 +8,10 @@
     <color name="medium_gray">#666666</color>
     <color name="success_green">#4CAF50</color>
     <color name="warning_orange">#FF9800</color>
-    <color name="colorPrimary">#2196F3</color>
-    <color name="colorPrimaryDark">#1976D2</color>
-    <color name="colorPrimaryLight">#BBDEFB</color>
-    <color name="colorAccent">#FF4081</color>
+    <color name="colorPrimary">#667eea</color>
+    <color name="colorPrimaryDark">#5564cf</color>
+    <color name="colorPrimaryLight">#E9ECFF</color>
+    <color name="colorAccent">#764ba2</color>
 
     <color name="on_primary">#FFFFFF</color>
     <color name="on_primary_dark">#FFFFFF</color>
@@ -154,8 +154,8 @@
     <color name="savings_color">#4CAF50</color>
 
     <!-- Button Colors -->
-    <color name="button_primary">#2196F3</color>
-    <color name="button_primary_pressed">#1976D2</color>
+    <color name="button_primary">#667eea</color>
+    <color name="button_primary_pressed">#5564cf</color>
     <color name="button_secondary">#03DAC5</color>
     <color name="button_danger">#F44336</color>
     <color name="button_danger_pressed">#D32F2F</color>
@@ -250,13 +250,13 @@
         <color name="semi_transparent_color">#80000000</color>
 
         <!-- Primary Colors -->
-        <color name="primary">#2196F3</color>
-        <color name="primary_dark">#1976D2</color>
-        <color name="primary_light">#BBDEFB</color>
+        <color name="primary">#667eea</color>
+        <color name="primary_dark">#5564cf</color>
+        <color name="primary_light">#E9ECFF</color>
 
         <!-- Accent Colors -->
-        <color name="accent">#FF4081</color>
-        <color name="accent_light">#FFE0EC</color>
+        <color name="accent">#764ba2</color>
+        <color name="accent_light">#F2ECFA</color>
 
         <!-- Background Colors -->
         <color name="background_light">#FAFAFA</color>

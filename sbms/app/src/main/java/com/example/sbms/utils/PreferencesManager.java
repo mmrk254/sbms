@@ -17,8 +17,10 @@ public class PreferencesManager {
     private static final String KEY_SUBSHOP_EMPLOYEE_NAME = "subshop_employee_name";
     private static final String KEY_SUBSHOP_EMPLOYEE_EMAIL = "subshop_employee_email";
     private static final String KEY_LOGO_URI = "logo_uri";
+    private static final String KEY_BUSINESS_LOGO_BASE64 = "business_logo_base64";
     private static final String KEY_LOGO_COLOR_START = "logo_color_start";
     private static final String KEY_LOGO_COLOR_END = "logo_color_end";
+    private static final String KEY_ONBOARDING_COMPLETE = "onboarding_complete";
 
     private SharedPreferences preferences;
     private SharedPreferences.Editor editor;
@@ -52,6 +54,14 @@ public class PreferencesManager {
 
     public boolean isDarkMode() {
         return "dark".equals(getTheme());
+    }
+
+    public boolean isOnboardingComplete() {
+        return preferences.getBoolean(KEY_ONBOARDING_COMPLETE, false);
+    }
+
+    public void setOnboardingComplete(boolean complete) {
+        editor.putBoolean(KEY_ONBOARDING_COMPLETE, complete).apply();
     }
 
     // ── Business Info ─────────────────────────────────────────────
@@ -96,12 +106,21 @@ public class PreferencesManager {
     // Stores the gallery URI of the business logo so it persists across sessions.
 
     public void setLogoUri(String uri) {
-        editor.putString(KEY_LOGO_URI, uri);
+        editor.putString(KEY_LOGO_URI + "_" + getBusinessId(), uri);
         editor.apply();
     }
 
     public String getLogoUri() {
-        return preferences.getString(KEY_LOGO_URI, null);
+        String businessLogo = preferences.getString(KEY_LOGO_URI + "_" + getBusinessId(), null);
+        return businessLogo != null ? businessLogo : preferences.getString(KEY_LOGO_URI, null);
+    }
+
+    public void setBusinessLogoBase64(String value) {
+        editor.putString(KEY_BUSINESS_LOGO_BASE64 + "_" + getBusinessId(), value).apply();
+    }
+
+    public String getBusinessLogoBase64() {
+        return preferences.getString(KEY_BUSINESS_LOGO_BASE64 + "_" + getBusinessId(), null);
     }
 
     public void setLogoColors(int startColor, int endColor) {
@@ -197,7 +216,9 @@ public class PreferencesManager {
     // ── Clear All ─────────────────────────────────────────────────
 
     public void clearAll() {
+        boolean onboardingComplete = isOnboardingComplete();
         editor.clear();
+        editor.putBoolean(KEY_ONBOARDING_COMPLETE, onboardingComplete);
         editor.apply();
         SecureTokenStore.clearToken("owner");
         SecureTokenStore.clearToken("subshop");

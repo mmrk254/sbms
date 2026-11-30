@@ -52,6 +52,16 @@
                     android:padding="24dp"
                     android:background="#FFFFFF">
 
+                    <ImageView
+                        android:id="@+id/iv_business_logo"
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginBottom="14dp"
+                        android:scaleType="fitCenter"
+                        android:contentDescription="Business logo"
+                        android:visibility="gone" />
+
                     <!-- Header row -->
                     <TextView
                         android:id="@+id/tv_title"

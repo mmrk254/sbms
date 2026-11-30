@@ -1,6 +1,8 @@
 package com.example.sbms.activity;
 
 import android.content.Context;
+import android.content.ContentValues;
+import android.content.Intent;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -11,6 +13,7 @@ import android.graphics.BitmapFactory;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.provider.MediaStore;
 import android.net.Uri;
 import android.view.MenuItem;
 import android.view.View;
@@ -57,6 +60,8 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStreamWriter;
+import java.io.ByteArrayOutputStream;
+import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -168,6 +173,7 @@ public class ReportsActivity extends AppCompatActivity {
         setupBackPressedHandler();
 
         loadReport();
+        loadBusinessLogoFromAccount();
     }
 
     private void resolveSessionContext() {
@@ -435,7 +441,11 @@ public class ReportsActivity extends AppCompatActivity {
     private void setupButtons() {
         btnExportPdf.setOnClickListener(v -> exportToPdf());
         btnExportExcel.setOnClickListener(v -> exportToExcelCsv());
-        btnShare.setOnClickListener(v -> Toast.makeText(this, "Share feature coming soon!", Toast.LENGTH_SHORT).show());
+        btnShare.setOnClickListener(v -> shareCurrentReport());
+    }
+
+    private void shareCurrentReport() {
+        exportToPdf(true);
     }
 
     private void setupBackPressedHandler() {
@@ -459,6 +469,19 @@ public class ReportsActivity extends AppCompatActivity {
             case "invoices": showInvoicesReport(); break;
             case "sme": showSmeInsightsReport(); break;
         }
+    }
+
+    private void loadBusinessLogoFromAccount() {
+        if (prefsManager.getBusinessLogoBase64() != null || businessId <= 0) return;
+        apiService.getBusinessLogo(businessId).enqueue(new retrofit2.Callback<Map<String, String>>() {
+            @Override public void onResponse(retrofit2.Call<Map<String, String>> call,
+                                             retrofit2.Response<Map<String, String>> response) {
+                if (!response.isSuccessful() || response.body() == null) return;
+                String logo = response.body().get("logoBase64");
+                if (logo != null && !logo.isBlank()) prefsManager.setBusinessLogoBase64(logo);
+            }
+            @Override public void onFailure(retrofit2.Call<Map<String, String>> call, Throwable error) { }
+        });
     }
 
     private void hideAllReportLayouts() {
@@ -1472,6 +1495,10 @@ public class ReportsActivity extends AppCompatActivity {
     }
 
     private void exportToPdf() {
+        exportToPdf(false);
+    }
+
+    private void exportToPdf(boolean shareAfterSave) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.KITKAT) {
             Toast.makeText(this, "PDF export requires Android 4.4+", Toast.LENGTH_SHORT).show();
             return;
@@ -1548,21 +1575,19 @@ public class ReportsActivity extends AppCompatActivity {
 
             document.finishPage(page);
 
-            // Save to file
             String fileName = selectedReportType + "_report_" + System.currentTimeMillis() + ".pdf";
-            File directory = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "SBMS_Reports");
-
-            if (!directory.exists()) {
-                directory.mkdirs();
-            }
-
-            File file = new File(directory, fileName);
-
-            FileOutputStream fos = new FileOutputStream(file);
-            document.writeTo(fos);
+            ByteArrayOutputStream pdfBytes = new ByteArrayOutputStream();
+            document.writeTo(pdfBytes);
             document.close();
-            fos.close();
-
+            Uri savedUri = saveReportFile(fileName, "application/pdf", pdfBytes.toByteArray());
+            if (shareAfterSave) {
+                Intent share = new Intent(Intent.ACTION_SEND);
+                share.setType("application/pdf");
+                share.putExtra(Intent.EXTRA_SUBJECT, tvReportTitle.getText().toString());
+                share.putExtra(Intent.EXTRA_STREAM, savedUri);
+                share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(share, "Share business report"));
+            }
             Toast.makeText(this, "PDF saved to Downloads/SBMS_Reports/" + fileName, Toast.LENGTH_LONG).show();
 
         } catch (IOException e) {
@@ -1574,13 +1599,8 @@ public class ReportsActivity extends AppCompatActivity {
     private void exportToExcelCsv() {
         try {
             String fileName = selectedReportType + "_report_" + System.currentTimeMillis() + ".csv";
-            File directory = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "SBMS_Reports");
-            if (!directory.exists()) {
-                directory.mkdirs();
-            }
-            File file = new File(directory, fileName);
-            FileOutputStream fos = new FileOutputStream(file);
-            OutputStreamWriter writer = new OutputStreamWriter(fos);
+            ByteArrayOutputStream csvBytes = new ByteArrayOutputStream();
+            OutputStreamWriter writer = new OutputStreamWriter(csvBytes, java.nio.charset.StandardCharsets.UTF_8);
 
             writer.write("SBMS Report Export\n");
             writer.write("Report Type," + csv(tvReportTitle.getText().toString()) + "\n");
@@ -1611,11 +1631,36 @@ public class ReportsActivity extends AppCompatActivity {
             }
             writer.flush();
             writer.close();
-            fos.close();
+            saveReportFile(fileName, "text/csv", csvBytes.toByteArray());
             Toast.makeText(this, getString(R.string.excel_saved_message, fileName), Toast.LENGTH_LONG).show();
         } catch (Exception e) {
             Toast.makeText(this, getString(R.string.error_creating_excel, e.getMessage()), Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private Uri saveReportFile(String fileName, String mimeType, byte[] data) throws IOException {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
+            values.put(MediaStore.Downloads.MIME_TYPE, mimeType);
+            values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/SBMS_Reports");
+            values.put(MediaStore.Downloads.IS_PENDING, 1);
+            Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+            if (uri == null) throw new IOException("Could not create the report file");
+            try (OutputStream output = getContentResolver().openOutputStream(uri)) {
+                if (output == null) throw new IOException("Could not open the report file");
+                output.write(data);
+            }
+            ContentValues ready = new ContentValues();
+            ready.put(MediaStore.Downloads.IS_PENDING, 0);
+            getContentResolver().update(uri, ready, null, null);
+            return uri;
+        }
+        File directory = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "SBMS_Reports");
+        if (!directory.exists() && !directory.mkdirs()) throw new IOException("Could not create the reports folder");
+        File file = new File(directory, fileName);
+        try (FileOutputStream output = new FileOutputStream(file)) { output.write(data); }
+        return androidx.core.content.FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
     }
 
     private LinkedHashMap<String, String> collectCurrentReportMetrics() {
@@ -1674,6 +1719,9 @@ public class ReportsActivity extends AppCompatActivity {
 
     private Bitmap loadReportLogoBitmap() {
         try {
+            Bitmap savedBitmap = com.example.sbms.utils.BusinessLogoUtil.decodeBitmap(
+                    prefsManager.getBusinessLogoBase64());
+            if (savedBitmap != null) return savedBitmap;
             String logoUri = prefsManager.getLogoUri();
             if (logoUri == null || logoUri.trim().isEmpty()) return null;
             Uri uri = Uri.parse(logoUri);

@@ -19,6 +19,8 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import com.bumptech.glide.load.DecodeFormat;
 import com.bumptech.glide.Glide;
+import com.example.sbms.utils.PreferencesManager;
+import com.example.sbms.utils.SecureTokenStore;
 
 public class OnboardingActivity extends AppCompatActivity {
 
@@ -42,6 +44,13 @@ public class OnboardingActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        PreferencesManager preferences = new PreferencesManager(this);
+        if (preferences.isOnboardingComplete() || preferences.getBusinessId() > 0
+                || SecureTokenStore.getToken("owner") != null) {
+            preferences.setOnboardingComplete(true);
+            openApp(preferences);
+            return;
+        }
         setContentView(R.layout.activity_onboarding);
 
         initViews();
@@ -114,11 +123,40 @@ public class OnboardingActivity extends AppCompatActivity {
 
     private void setupSkipButton() {
         btnSkip.setOnClickListener(v -> {
-            Intent intent = new Intent(OnboardingActivity.this, MainActivity.class);
-            startActivity(intent);
-            finish();
-            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+            PreferencesManager preferences = new PreferencesManager(this);
+            preferences.setOnboardingComplete(true);
+            openApp(preferences);
         });
+    }
+
+    private void openApp(PreferencesManager preferences) {
+        boolean hasSession = isSessionUsable(SecureTokenStore.getToken("owner"))
+                && preferences.getBusinessId() > 0;
+        Intent intent = new Intent(this, hasSession ? DashboardActivity.class : MainActivity.class);
+        if (hasSession) {
+            intent.putExtra("business_id", preferences.getBusinessId());
+            intent.putExtra("business_name", preferences.getBusinessName());
+            intent.putExtra("owner_name", preferences.getOwnerName());
+        }
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+        finish();
+    }
+
+    private boolean isSessionUsable(String token) {
+        if (token == null || token.isBlank()) return false;
+        try {
+            String[] parts = token.split("\\.");
+            if (parts.length != 3) return false;
+            byte[] payload = android.util.Base64.decode(parts[1],
+                    android.util.Base64.URL_SAFE | android.util.Base64.NO_WRAP | android.util.Base64.NO_PADDING);
+            org.json.JSONObject claims = new org.json.JSONObject(new String(payload, java.nio.charset.StandardCharsets.UTF_8));
+            long expiresAt = claims.optLong("exp", 0L);
+            return expiresAt > System.currentTimeMillis() / 1000L + 20L;
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     private int dpToPx(int dp) {
