@@ -12,5 +12,6 @@
 **/release/
 uploads/
 *.log
+.sbms-debug.keystore
 .env
 **/.env

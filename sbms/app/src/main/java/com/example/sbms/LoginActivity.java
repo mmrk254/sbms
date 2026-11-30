@@ -72,7 +72,11 @@ public class LoginActivity extends AppCompatActivity {
 
         ActivityResultLauncher<Intent> googleSignInLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), result -> {
-                    if (result.getResultCode() != RESULT_OK || result.getData() == null) return;
+                    if (result.getResultCode() != RESULT_OK || result.getData() == null) {
+                        android.util.Log.e("LoginActivity", "Google chooser returned resultCode=" + result.getResultCode());
+                        Toast.makeText(this, "Google sign-in did not complete (" + result.getResultCode() + "). Check the Android OAuth app configuration.", Toast.LENGTH_LONG).show();
+                        return;
+                    }
                     try {
                         Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(result.getData());
                         GoogleSignInAccount account = task.getResult(ApiException.class);
@@ -82,7 +86,8 @@ public class LoginActivity extends AppCompatActivity {
                         }
                         loginWithGoogle(account.getIdToken());
                     } catch (ApiException ex) {
-                        Toast.makeText(this, "Google sign-in was cancelled or could not be completed.", Toast.LENGTH_LONG).show();
+                        android.util.Log.e("LoginActivity", "Google sign-in failed with status=" + ex.getStatusCode(), ex);
+                        Toast.makeText(this, "Google sign-in failed (" + ex.getStatusCode() + "). Check the Android OAuth app configuration.", Toast.LENGTH_LONG).show();
                     }
                 });
 
@@ -216,6 +221,7 @@ public class LoginActivity extends AppCompatActivity {
             public void onResponse(Call<Business> call, Response<Business> response) {
                 progressBar.setVisibility(View.GONE);
                 btnGoogleLoginComingSoon.setEnabled(true);
+                android.util.Log.i("LoginActivity", "Google account lookup HTTP " + response.code());
                 if (response.isSuccessful() && response.body() != null) {
                     openBusinessSession(response.body());
                 } else {

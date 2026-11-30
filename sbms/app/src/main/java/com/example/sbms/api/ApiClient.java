@@ -52,7 +52,8 @@ public final class ApiClient {
         if (authRetrofit == null) {
             authRetrofit = new Retrofit.Builder()
                     .baseUrl(getBaseUrl() + "api/auth/")
-                    .client(createHttpClient())
+                    // Authentication requests must not inherit a possibly expired saved session.
+                    .client(new OkHttpClient.Builder().build())
                     .addConverterFactory(GsonConverterFactory.create())
                     .build();
         }

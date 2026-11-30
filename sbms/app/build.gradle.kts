@@ -29,7 +29,15 @@ android {
     }
 
     buildTypes {
-        debug { manifestPlaceholders["usesCleartextTraffic"] = "true" }
+        debug {
+            manifestPlaceholders["usesCleartextTraffic"] = "true"
+            signingConfig = signingConfigs.create("sbmsDebug") {
+                storeFile = rootProject.file("../.sbms-debug.keystore")
+                storePassword = "android"
+                keyAlias = "sbmsdebug"
+                keyPassword = "android"
+            }
+        }
         release {
             manifestPlaceholders["usesCleartextTraffic"] = "false"
             isMinifyEnabled = false

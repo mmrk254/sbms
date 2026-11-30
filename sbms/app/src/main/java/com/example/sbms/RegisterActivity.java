@@ -132,7 +132,11 @@ public class RegisterActivity extends AppCompatActivity {
         }
         ActivityResultLauncher<Intent> googleRegisterLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), result -> {
-                    if (result.getResultCode() != RESULT_OK || result.getData() == null) return;
+                    if (result.getResultCode() != RESULT_OK || result.getData() == null) {
+                        android.util.Log.e("RegisterActivity", "Google chooser returned resultCode=" + result.getResultCode());
+                        Toast.makeText(this, "Google sign-in did not complete (" + result.getResultCode() + "). Check the Android OAuth app configuration.", Toast.LENGTH_LONG).show();
+                        return;
+                    }
                     try {
                         Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(result.getData());
                         GoogleSignInAccount account = task.getResult(ApiException.class);
@@ -142,7 +146,8 @@ public class RegisterActivity extends AppCompatActivity {
                         }
                         checkGoogleAccount(account);
                     } catch (ApiException ex) {
-                        Toast.makeText(this, "Google sign-in was cancelled or could not be completed.", Toast.LENGTH_LONG).show();
+                        android.util.Log.e("RegisterActivity", "Google sign-in failed with status=" + ex.getStatusCode(), ex);
+                        Toast.makeText(this, "Google sign-in failed (" + ex.getStatusCode() + "). Check the Android OAuth app configuration.", Toast.LENGTH_LONG).show();
                     }
                 });
 
@@ -265,6 +270,7 @@ public class RegisterActivity extends AppCompatActivity {
         apiService.loginWithGoogle(new GoogleLoginRequest(account.getIdToken())).enqueue(new Callback<Business>() {
             @Override public void onResponse(Call<Business> call, Response<Business> response) {
                 progressBar.setVisibility(View.GONE);
+                android.util.Log.i("RegisterActivity", "Google account lookup HTTP " + response.code());
                 if (response.isSuccessful() && response.body() != null) {
                     openBusinessSession(response.body());
                 } else if (response.code() == 404) {
@@ -276,6 +282,7 @@ public class RegisterActivity extends AppCompatActivity {
             }
             @Override public void onFailure(Call<Business> call, Throwable error) {
                 progressBar.setVisibility(View.GONE);
+                android.util.Log.e("RegisterActivity", "Google account lookup request failed", error);
                 Toast.makeText(RegisterActivity.this, "Could not reach SBMS. Check your connection and try again.", Toast.LENGTH_LONG).show();
             }
         });

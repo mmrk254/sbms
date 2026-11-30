@@ -9,6 +9,10 @@ import com.sbms.service.GoogleSignInService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtException;
+import org.springframework.security.oauth2.jwt.JwtValidationException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -17,6 +21,8 @@ import java.util.Map;
 @CrossOrigin(origins = "*", allowCredentials = "false")
 @RequestMapping("/api/auth")
 public class AuthController {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthController.class);
 
     private final BusinessService businessService;
     private final JwtTokenService jwtTokenService;
@@ -57,8 +63,24 @@ public class AuthController {
             business.setAccessToken(jwtTokenService.issueBusinessToken(business.getId()));
             return ResponseEntity.ok(business);
         } catch (IllegalStateException e) {
+            log.error("Google sign-in is not configured: {}", e.getMessage());
             return ResponseEntity.status(503).body(Map.of("message", "Google sign-in is not configured"));
+        } catch (JwtValidationException e) {
+            String reasons = e.getErrors().stream()
+                    .map(error -> error.getDescription() == null ? error.getErrorCode() : error.getDescription())
+                    .distinct()
+                    .reduce((left, right) -> left + "; " + right)
+                    .orElse("Google ID token validation failed");
+            log.warn("Google ID token validation failed: {}", reasons);
+            return ResponseEntity.status(401).body(Map.of("message", "Google sign-in failed"));
+        } catch (JwtException e) {
+            log.warn("Google ID token could not be decoded ({})", e.getClass().getSimpleName());
+            return ResponseEntity.status(401).body(Map.of("message", "Google sign-in failed"));
+        } catch (IllegalArgumentException e) {
+            log.warn("Google ID token claims were rejected: {}", e.getMessage());
+            return ResponseEntity.status(401).body(Map.of("message", "Google sign-in failed"));
         } catch (Exception e) {
+            log.error("Google sign-in failed with unexpected error ({})", e.getClass().getSimpleName());
             return ResponseEntity.status(401).body(Map.of("message", "Google sign-in failed"));
         }
     }
